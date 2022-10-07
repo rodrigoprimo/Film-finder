@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Analog Film Finder
+{% endblock %}
+
+{% block body %}
+	<div class="container col-6 mt-5">
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Item</th>
+					<th>Price</th>
+					<th>is available</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for item in productData %}
+					<tr>
+						<th>
+							<a href="{{item.product_url}}" target='_blank'>{{item.product_name}}</a>
+						</th>
+						<td>{{item.product_price}}€</td>
+						<td class='text-center'>
+							<i class="bi bi-circle-fill" style="color:{{item.is_available ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+{% endblock %}
