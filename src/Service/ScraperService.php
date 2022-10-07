@@ -3,57 +3,51 @@
 namespace App\Service;
 
 use Goutte\Client;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
-class ScraperService
-{
+class ScraperService {
 
-    private ParameterBagInterface $parameterBagInterface;
+public const NATION_PHOTO_URL = 'https://www.nationphoto.com/fr/132-films-135';
 
-    public function __construct(ParameterBagInterface $parameterBagInterface)
-    {
 
-        $this->parameterBagInterface = $parameterBagInterface;
+
+public function NationPhotoScraper(){
+   
+    $pageCount = 0;
+    $data = [];
+    $mergedData = [];
+
+    while ($this->nationPhotoFetchPage($pageCount)) {
+
+        $data[] = $this->nationPhotoFetchPage($pageCount);
+        $pageCount++;
     }
 
-    public function NationPhotoScraper()
-    {
-
-        $pageCount = 0;
-        $data = [];
-        $mergedData = [];
-
-        while ($this->nationPhotoFetchPage($pageCount)) {
-
-            $data[] = $this->nationPhotoFetchPage($pageCount);
-            $pageCount++;
+    foreach ($data as $page){
+        foreach ($page as $item){
+            array_push($mergedData, $item);
+        
         }
-
-        foreach ($data as $page) {
-            foreach ($page as $item) {
-                array_push($mergedData, $item);
-            }
-        }
-
-        return $mergedData;
     }
 
+    return $mergedData;
+}
 
+    
     public function nationPhotoFetchPage($page = 1)
     {
         $client = new Client();
 
-        $crawler = $client->request('GET', $this->parameterBagInterface->get('nation_photo_url') . '?page=' . $page);
+        $crawler = $client->request('GET', self::NATION_PHOTO_URL .'?page=' . $page);
 
         if ($crawler) {
             $data = $crawler->filter('.product-miniature')->each(
                 function ($node) {
 
                     $productName =  $node->filter('h3')->text();
-                    $productPrice = str_replace(',', '.', $node->filter('.price')->text());
+                    $productPrice = str_replace(',', '.',$node->filter('.price')->text());
                     $isAvailable = $node->filter('.product-flags')->text() === 'indisponible' ? false : true;
                     $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
-
+                 
                     return array(
                         'product_name' => $productName,
                         'product_price' => floatval($productPrice),
@@ -61,7 +55,7 @@ class ScraperService
                         'product_url' => $productUrl
                     );
                 }
-            );
+            );  
 
             return $data;
         }
