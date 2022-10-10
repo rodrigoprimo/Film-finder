@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\ProductRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
@@ -45,9 +46,23 @@ class Product
     #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products')]
     private Collection $seller;
 
-    public function __construct()
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $productUrl = null;
+
+  
+
+    public function __construct(
+       // string $name,
+      //  float $price,
+      //  bool $isAvailable,
+      //  string $productUrl
+        )
     {
         $this->seller = new ArrayCollection();
+      //  $this->name = $name;
+      //  $this->price = $price;
+      //  $this->isAvailable = $isAvailable;
+      //  $this->productUrl = $productUrl;
     }
 
     public function getId(): ?int
@@ -163,6 +178,7 @@ class Product
         return $this;
     }
 
+ 
     /**
      * @return Collection<int, Seller>
      */
@@ -183,6 +199,18 @@ class Product
     public function removeSeller(Seller $seller): self
     {
         $this->seller->removeElement($seller);
+
+        return $this;
+    }
+
+    public function getProductUrl(): ?string
+    {
+        return $this->productUrl;
+    }
+
+    public function setProductUrl(?string $productUrl): self
+    {
+        $this->productUrl = $productUrl;
 
         return $this;
     }

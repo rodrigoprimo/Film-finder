@@ -17,11 +17,11 @@
 				{% for item in productData %}
 					<tr>
 						<th>
-							<a href="{{item.product_url}}" target='_blank'>{{item.product_name}}</a>
+							<a href="{{item.productUrl}}" target='_blank'>{{item.name}}</a>
 						</th>
-						<td>{{item.product_price}}€</td>
+						<td>{{item.price}}€</td>
 						<td class='text-center'>
-							<i class="bi bi-circle-fill" style="color:{{item.is_available ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
+							<i class="bi bi-circle-fill" style="color:{{item.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
 						</td>
 					</tr>
 				{% endfor %}

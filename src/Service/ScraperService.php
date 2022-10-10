@@ -2,15 +2,28 @@
 
 namespace App\Service;
 
+use App\Collection\FilmCollection;
 use Goutte\Client;
+use App\Entity\Product;
+use ArrayObject;
+use Doctrine\Common\Collections\Collection;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ScraperService {
 
-public const NATION_PHOTO_URL = 'https://www.nationphoto.com/fr/132-films-135';
+    private ParameterBagInterface $parameters;
+    private DenormalizerInterface $denormalizer;
+
+    public function __construct(ParameterBagInterface $parameters, DenormalizerInterface $denormalizer){
+        $this->parameters = $parameters;
+        $this->denormalizer = $denormalizer;
+        
+    }
 
 
 
-public function NationPhotoScraper(){
+public function nationPhotoScraper(){
    
     $pageCount = 0;
     $data = [];
@@ -24,11 +37,10 @@ public function NationPhotoScraper(){
 
     foreach ($data as $page){
         foreach ($page as $item){
-            array_push($mergedData, $item);
+           $mergedData[] = $this->denormalizer->denormalize($item, Product::class);
         
         }
     }
-
     return $mergedData;
 }
 
@@ -37,7 +49,7 @@ public function NationPhotoScraper(){
     {
         $client = new Client();
 
-        $crawler = $client->request('GET', self::NATION_PHOTO_URL .'?page=' . $page);
+        $crawler = $client->request('GET', $this->parameters->get('nation_photo_url') .'?page=' . $page);
 
         if ($crawler) {
             $data = $crawler->filter('.product-miniature')->each(
@@ -49,8 +61,8 @@ public function NationPhotoScraper(){
                     $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
                  
                     return array(
-                        'product_name' => $productName,
-                        'product_price' => floatval($productPrice),
+                        'name' => $productName,
+                        'price' => floatval($productPrice),
                         'is_available' => $isAvailable,
                         'product_url' => $productUrl
                     );
