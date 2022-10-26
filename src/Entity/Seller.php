@@ -21,15 +21,17 @@ class Seller
     #[ORM\Column(length: 255)]
     private ?string $url = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $country = null;
 
     #[ORM\ManyToMany(targetEntity: Product::class, mappedBy: 'seller')]
     private Collection $products;
 
+    #[ORM\OneToMany(mappedBy: 'seller', targetEntity: Price::class)]
+    private Collection $prices;
+
     public function __construct()
     {
         $this->products = new ArrayCollection();
+        $this->prices = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -61,17 +63,6 @@ class Seller
         return $this;
     }
 
-    public function getCountry(): ?string
-    {
-        return $this->country;
-    }
-
-    public function setCountry(string $country): self
-    {
-        $this->country = $country;
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Product>
@@ -95,6 +86,36 @@ class Seller
     {
         if ($this->products->removeElement($product)) {
             $product->removeSeller($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Price>
+     */
+    public function getPrices(): Collection
+    {
+        return $this->prices;
+    }
+
+    public function addPrice(Price $price): self
+    {
+        if (!$this->prices->contains($price)) {
+            $this->prices->add($price);
+            $price->setSeller($this);
+        }
+
+        return $this;
+    }
+
+    public function removePrice(Price $price): self
+    {
+        if ($this->prices->removeElement($price)) {
+            // set the owning side to null (unless already changed)
+            if ($price->getSeller() === $this) {
+                $price->setSeller(null);
+            }
         }
 
         return $this;
