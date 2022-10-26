@@ -13,7 +13,7 @@ class DefaultController extends AbstractController
     #[Route('/', name: 'app_index')]
     public function index(
         ProductRepository $productRepository
-    ): Response
+    )
     {
        $productData = $productRepository->findAll();
 

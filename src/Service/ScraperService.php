@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Collection\FilmCollection;
+use App\Dto\ProductDto;
 use Goutte\Client;
 use App\Entity\Product;
 use ArrayObject;
@@ -37,7 +38,7 @@ public function nationPhotoScraper(){
 
     foreach ($data as $page){
         foreach ($page as $item){
-           $mergedData[] = $this->denormalizer->denormalize($item, Product::class);
+           $mergedData[] = $this->denormalizer->denormalize($item, ProductDto::class);
         
         }
     }
@@ -56,8 +57,8 @@ public function nationPhotoScraper(){
                 function ($node) {
 
                     $productName =  $node->filter('h3')->text();
-                    $productPrice = str_replace(',', '.',$node->filter('.price')->text());
-                    $isAvailable = $node->filter('.product-flags')->text() === 'indisponible' ? false : true;
+                    $productPrice = str_replace(',', '.', $node->filter('.price')->text());
+                    $isAvailable = empty($node->filter('.product-flags')->text());
                     $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
                  
                     return array(
@@ -68,10 +69,10 @@ public function nationPhotoScraper(){
                     );
                 }
             );  
-
             return $data;
         }
 
         return null;
     }
+
 }
