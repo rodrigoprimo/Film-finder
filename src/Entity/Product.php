@@ -53,7 +53,7 @@ class Product
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, fetch:"EAGER")]
+    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, fetch:'EAGER')]
     private Collection $prices;
   
 

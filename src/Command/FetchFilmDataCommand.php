@@ -78,6 +78,7 @@ class FetchFilmDataCommand extends Command
                     $item->getProductUrl(),
                 );
                 $product->setCreatedAt(new DateTimeImmutable());
+                $product->addSeller($seller);
 
                 $price = new Price(
                     $item->getPrice(),
@@ -90,20 +91,16 @@ class FetchFilmDataCommand extends Command
                 $this->em->persist($price);
             } else {
 
-
                 $registeredPrice = $this->priceRepository->findOneBy([
                     'seller' => $seller,
                     'product' => $registeredProduct
                 ]);
-
 
                 $registeredPrice->setPreviousPrice($registeredPrice->getCurrentPrice())
                     ->setCurrentPrice($item->getPrice());
 
                 $registeredProduct->setIsAvailable($item->getIsAvailable())
                     ->setUpdatedAt(new DateTimeImmutable());
-
-
 
                 $this->em->persist($registeredProduct);
                 $this->em->persist($registeredPrice);

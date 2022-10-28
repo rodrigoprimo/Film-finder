@@ -16,7 +16,7 @@ class ProductDto
     /**
      * Get the value of name
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
@@ -26,7 +26,7 @@ class ProductDto
      *
      * @return  self
      */
-    public function setName($name)
+    public function setName(string $name): ProductDto
     {
         $this->name = $name;
 
@@ -36,7 +36,7 @@ class ProductDto
     /**
      * Get the value of price
      */
-    public function getPrice()
+    public function getPrice(): float
     {
         return $this->price;
     }
@@ -46,7 +46,7 @@ class ProductDto
      *
      * @return  self
      */
-    public function setPrice($price)
+    public function setPrice(float $price): ProductDto
     {
         $this->price = $price;
 
@@ -56,7 +56,7 @@ class ProductDto
     /**
      * Get the value of isAvailable
      */
-    public function getIsAvailable()
+    public function getIsAvailable(): bool
     {
         return $this->isAvailable;
     }
@@ -66,7 +66,7 @@ class ProductDto
      *
      * @return  self
      */
-    public function setIsAvailable($isAvailable)
+    public function setIsAvailable(bool $isAvailable): ProductDto
     {
         $this->isAvailable = $isAvailable;
 
@@ -76,7 +76,7 @@ class ProductDto
     /**
      * Get the value of url
      */
-    public function getProductUrl()
+    public function getProductUrl(): string
     {
         return $this->productUrl;
     }
@@ -86,7 +86,7 @@ class ProductDto
      *
      * @return  self
      */
-    public function setProductUrl($productUrl)
+    public function setProductUrl(string $productUrl): ProductDto
     {
         $this->productUrl = $productUrl;
 

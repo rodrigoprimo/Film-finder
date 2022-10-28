@@ -9,16 +9,16 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 class DefaultController extends AbstractController
 {
-
     #[Route('/', name: 'app_index')]
     public function index(
         ProductRepository $productRepository
-    )
+    ): Response 
     {
-       $productData = $productRepository->findAll();
+       $products = $productRepository->findAll();
+       dump($products[0]->getPrices());
 
         return $this->render('/default/index.html.twig', array(
-            'productData' => $productData
+            'products' => $products
         ));
     }
 }
