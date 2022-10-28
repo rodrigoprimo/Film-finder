@@ -2,64 +2,79 @@
 
 namespace App\Service;
 
+use App\Collection\FilmCollection;
+use App\Dto\ProductDto;
 use Goutte\Client;
+use App\Entity\Product;
+use ArrayObject;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
-class ScraperService {
+class ScraperService
+{
 
-public const NATION_PHOTO_URL = 'https://www.nationphoto.com/fr/132-films-135';
+    private ParameterBagInterface $parameters;
+    private DenormalizerInterface $denormalizer;
 
-
-
-public function NationPhotoScraper(){
-   
-    $pageCount = 0;
-    $data = [];
-    $mergedData = [];
-
-    while ($this->nationPhotoFetchPage($pageCount)) {
-
-        $data[] = $this->nationPhotoFetchPage($pageCount);
-        $pageCount++;
+    public function __construct(ParameterBagInterface $parameters, DenormalizerInterface $denormalizer)
+    {
+        $this->parameters = $parameters;
+        $this->denormalizer = $denormalizer;
     }
 
-    foreach ($data as $page){
-        foreach ($page as $item){
-            array_push($mergedData, $item);
-        
+
+
+    public function nationPhotoScraper(): ArrayCollection
+    {
+
+        $pageCount = 1;
+        $data = new ArrayCollection();
+        $mergedData = new ArrayCollection();
+
+        while ($this->nationPhotoFetchPage($pageCount)) {
+
+            $data->add($this->nationPhotoFetchPage($pageCount));
+            $pageCount++;
         }
+
+        foreach ($data as $page) {
+            foreach ($page as $item) {
+                $mergedData->add($this->denormalizer->denormalize($item, ProductDto::class));
+            }
+        }
+        return $mergedData;
     }
 
-    return $mergedData;
-}
-
-    
-    public function nationPhotoFetchPage($page = 1)
+/**
+ * Undocumented function
+ *
+ * @param  integer $page
+ * @return array<mixed>
+ */
+    public function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
 
-        $crawler = $client->request('GET', self::NATION_PHOTO_URL .'?page=' . $page);
+        $crawler = $client->request('GET', $this->parameters->get('nation_photo_url') . '?page=' . $page);
 
-        if ($crawler) {
-            $data = $crawler->filter('.product-miniature')->each(
-                function ($node) {
+        $data = $crawler->filter('.product-miniature')->each(
+            function ($node) {
 
-                    $productName =  $node->filter('h3')->text();
-                    $productPrice = str_replace(',', '.',$node->filter('.price')->text());
-                    $isAvailable = $node->filter('.product-flags')->text() === 'indisponible' ? false : true;
-                    $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
-                 
-                    return array(
-                        'product_name' => $productName,
-                        'product_price' => floatval($productPrice),
-                        'is_available' => $isAvailable,
-                        'product_url' => $productUrl
-                    );
-                }
-            );  
+                $productName =  $node->filter('h3')->text();
+                $productPrice = str_replace(',', '.', $node->filter('.price')->text());
+                $isAvailable = empty($node->filter('.product-flags')->text());
+                $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
 
-            return $data;
-        }
-
-        return null;
+                return array(
+                    'name' => $productName,
+                    'price' => floatval($productPrice),
+                    'is_available' => $isAvailable,
+                    'product_url' => $productUrl
+                );
+            }
+        );
+        return $data;
     }
 }

@@ -2,25 +2,23 @@
 
 namespace App\Controller;
 
-use Goutte\Client;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\Repository\ProductRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use App\Service\ScraperService;
 
 class DefaultController extends AbstractController
 {
-
     #[Route('/', name: 'app_index')]
     public function index(
-        ScraperService $scraperService
-    ): Response
+        ProductRepository $productRepository
+    ): Response 
     {
-       $productData = $scraperService->NationPhotoScraper();
+       $products = $productRepository->findAll();
+       dump($products[0]->getPrices());
 
         return $this->render('/default/index.html.twig', array(
-            'productData' => $productData
+            'products' => $products
         ));
     }
 }

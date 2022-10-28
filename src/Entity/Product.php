@@ -3,8 +3,10 @@
 namespace App\Entity;
 
 use App\Repository\ProductRepository;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
@@ -17,9 +19,6 @@ class Product
 
     #[ORM\Column(length: 255)]
     private ?string $name = null;
-
-    #[ORM\Column]
-    private ?float $price = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $reference = null;
@@ -39,15 +38,37 @@ class Product
     #[ORM\Column(nullable: true)]
     private ?int $poses = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable:true)]
     private ?string $brand = null;
 
     #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products')]
     private Collection $seller;
 
-    public function __construct()
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $productUrl = null;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, fetch:'EAGER')]
+    private Collection $prices;
+  
+
+    public function __construct(
+        string $name,
+        bool $isAvailable,
+        string $productUrl,
+        )
     {
         $this->seller = new ArrayCollection();
+        $this->name = $name;
+        $this->isAvailable = $isAvailable;
+        $this->productUrl = $productUrl;
+        $this->prices = new ArrayCollection();
+        $this->updatedAt = new DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -67,17 +88,6 @@ class Product
         return $this;
     }
 
-    public function getPrice(): ?float
-    {
-        return $this->price;
-    }
-
-    public function setPrice(float $price): self
-    {
-        $this->price = $price;
-
-        return $this;
-    }
 
     public function getReference(): ?string
     {
@@ -163,6 +173,7 @@ class Product
         return $this;
     }
 
+ 
     /**
      * @return Collection<int, Seller>
      */
@@ -186,4 +197,71 @@ class Product
 
         return $this;
     }
+
+    public function getProductUrl(): ?string
+    {
+        return $this->productUrl;
+    }
+
+    public function setProductUrl(?string $productUrl): self
+    {
+        $this->productUrl = $productUrl;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeImmutable $createdAt): self
+    {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(\DateTimeImmutable $updatedAt): self
+    {
+        $this->updatedAt = $updatedAt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Price>
+     */
+    public function getPrices(): Collection
+    {
+        return $this->prices;
+    }
+
+    public function addPrice(Price $price): self
+    {
+        if (!$this->prices->contains($price)) {
+            $this->prices->add($price);
+            $price->setProduct($this);
+        }
+
+        return $this;
+    }
+
+    public function removePrice(Price $price): self
+    {
+        if ($this->prices->removeElement($price)) {
+            // set the owning side to null (unless already changed)
+            if ($price->getProduct() === $this) {
+                $price->setProduct(null);
+            }
+        }
+
+        return $this;
+    }
+
 }
