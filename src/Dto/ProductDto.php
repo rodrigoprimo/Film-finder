@@ -13,6 +13,8 @@ class ProductDto
 
     public string $productUrl;
 
+    public ?string $brand = null;
+
     /**
      * Get the value of name
      */
@@ -89,6 +91,26 @@ class ProductDto
     public function setProductUrl(string $productUrl): ProductDto
     {
         $this->productUrl = $productUrl;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of brand
+     */ 
+    public function getBrand(): ?string
+    {
+        return $this->brand;
+    }
+
+    /**
+     * Set the value of brand
+     *
+     * @return  self
+     */ 
+    public function setBrand($brand)
+    {
+        $this->brand = $brand;
 
         return $this;
     }

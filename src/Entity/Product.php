@@ -58,11 +58,13 @@ class Product
   
 
     public function __construct(
+        ?string $brand,
         string $name,
         bool $isAvailable,
         string $productUrl,
         )
     {
+        $this->brand = $brand;
         $this->seller = new ArrayCollection();
         $this->name = $name;
         $this->isAvailable = $isAvailable;
@@ -166,7 +168,7 @@ class Product
         return $this->brand;
     }
 
-    public function setBrand(string $brand): self
+    public function setBrand(?string $brand): self
     {
         $this->brand = $brand;
 
