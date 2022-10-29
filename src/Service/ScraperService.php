@@ -2,9 +2,12 @@
 
 namespace App\Service;
 
-use App\Dto\ProductDto;
 use Goutte\Client;
+use App\Dto\ProductDto;
 use App\Enum\BrandEnum;
+use App\Enum\PosesEnum;
+use App\Enum\FormatEnum;
+use App\Enum\SensibilityEnum;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -76,7 +79,7 @@ class ScraperService
         return $data;
     }
 
-    private function splitReferences(ProductDto $item)
+    private function splitReferences(ProductDto $item): ProductDto
     {
         foreach (BrandEnum::cases() as $brand) {
             preg_match('/' . $brand->value . '/', $item->getName(), $matches);
@@ -84,5 +87,28 @@ class ScraperService
                 $item->setBrand($matches[0]);
             }
         }
+
+        foreach (FormatEnum::cases() as $format) {
+            preg_match('/' . $format->value . '/', $item->getName(), $matches);
+            if (!empty($matches)) {
+                $item->setFormat($matches[0]);
+            }
+        }
+
+        foreach (PosesEnum::cases() as $poses) {
+            preg_match('/' . $poses->value . '/', $item->getName(), $matches);
+            if (!empty($matches)) {
+                $item->setPoses($matches[0]);
+            }
+        }
+
+        foreach (SensibilityEnum::cases() as $sensibility) {
+            preg_match('/' . $sensibility->value . '/', $item->getName(), $matches);
+            if (!empty($matches)) {
+                $item->setSensibility($matches[0]);
+            }
+        }
+
+        return $item;
     }
 }

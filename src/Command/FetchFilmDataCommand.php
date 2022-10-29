@@ -66,7 +66,7 @@ class FetchFilmDataCommand extends Command
         $progressBar->start();
 
         foreach ($nationPhotoData as $item) {
-              //dd($item->getBrand());
+          //  dd($item);
             $registeredProduct = $this->productRepository->findOneBy(['name' => $item->getName()]);
 
             if (!$registeredProduct) {
@@ -75,6 +75,9 @@ class FetchFilmDataCommand extends Command
                     $item->getName(),
                     $item->getIsAvailable(),
                     $item->getProductUrl(),
+                    $item->getFormat(),
+                    $item->getPoses(),
+                    $item->getSensibility()
                 );
 
                 $product->setCreatedAt(new DateTimeImmutable());
