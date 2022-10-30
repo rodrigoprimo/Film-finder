@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Form\SearchType;
 use App\Repository\ProductRepository;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,6 +21,8 @@ class DefaultController extends AbstractController
     {
        $products = $productRepository->findAll();
       
+       $form =$this->createForm(SearchType::class);
+
        $pagination = $paginator->paginate(
         $products,
         $request->query->getInt('page', 1),
@@ -27,7 +30,7 @@ class DefaultController extends AbstractController
     );
 
         return $this->render('/default/index.html.twig', array(
-            'products' => $products,
+            'form' => $form->createView(),
             'pagination' => $pagination
         ));
     }
