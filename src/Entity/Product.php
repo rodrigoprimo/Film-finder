@@ -36,7 +36,7 @@ class Product
     private ?string $type = null;
 
     #[ORM\Column(nullable: true)]
-    private ?int $poses = null;
+    private ?string $poses = null;
 
     #[ORM\Column(length: 255, nullable:true)]
     private ?string $brand = null;
@@ -58,17 +58,25 @@ class Product
   
 
     public function __construct(
+        ?string $brand,
         string $name,
         bool $isAvailable,
         string $productUrl,
+        ?string $format,
+        ?string $poses,
+        ?string $sensibility,
         )
     {
+        $this->brand = $brand;
         $this->seller = new ArrayCollection();
         $this->name = $name;
         $this->isAvailable = $isAvailable;
         $this->productUrl = $productUrl;
         $this->prices = new ArrayCollection();
         $this->updatedAt = new DateTimeImmutable();
+        $this->format = $format;
+        $this->poses = $poses;
+        $this->sensibility = $sensibility;
     }
 
     public function getId(): ?int
@@ -149,12 +157,12 @@ class Product
         return $this;
     }
 
-    public function getPoses(): ?int
+    public function getPoses(): ?string
     {
         return $this->poses;
     }
 
-    public function setPoses(?int $poses): self
+    public function setPoses(?string $poses): self
     {
         $this->poses = $poses;
 
@@ -166,7 +174,7 @@ class Product
         return $this->brand;
     }
 
-    public function setBrand(string $brand): self
+    public function setBrand(?string $brand): self
     {
         $this->brand = $brand;
 

@@ -61,22 +61,25 @@ class FetchFilmDataCommand extends Command
         $seller = $this->sellerRepository->findOneBy(['name' => 'Nation Photo']);
 
         $nationPhotoData = $this->scraperService->nationPhotoScraper();
-
         $progressBar = new ProgressBar($output);
         $progressBar->setMaxSteps(count($nationPhotoData));
         $progressBar->start();
 
         foreach ($nationPhotoData as $item) {
-
+          //  dd($item);
             $registeredProduct = $this->productRepository->findOneBy(['name' => $item->getName()]);
 
             if (!$registeredProduct) {
-
                 $product = new Product(
+                    $item->getBrand(),
                     $item->getName(),
                     $item->getIsAvailable(),
                     $item->getProductUrl(),
+                    $item->getFormat(),
+                    $item->getPoses(),
+                    $item->getSensibility()
                 );
+
                 $product->setCreatedAt(new DateTimeImmutable());
                 $product->addSeller($seller);
 

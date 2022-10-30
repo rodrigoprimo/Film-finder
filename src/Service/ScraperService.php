@@ -2,13 +2,13 @@
 
 namespace App\Service;
 
-use App\Collection\FilmCollection;
-use App\Dto\ProductDto;
 use Goutte\Client;
-use App\Entity\Product;
-use ArrayObject;
+use App\Dto\ProductDto;
+use App\Enum\BrandEnum;
+use App\Enum\PosesEnum;
+use App\Enum\FormatEnum;
+use App\Enum\SensibilityEnum;
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
@@ -32,7 +32,6 @@ class ScraperService
         $pageCount = 1;
         $data = new ArrayCollection();
         $mergedData = new ArrayCollection();
-
         while ($this->nationPhotoFetchPage($pageCount)) {
 
             $data->add($this->nationPhotoFetchPage($pageCount));
@@ -41,18 +40,19 @@ class ScraperService
 
         foreach ($data as $page) {
             foreach ($page as $item) {
-                $mergedData->add($this->denormalizer->denormalize($item, ProductDto::class));
+                $this->splitReferences($item);
+                $mergedData->add($item);
             }
         }
         return $mergedData;
     }
 
-/**
- * Undocumented function
- *
- * @param  integer $page
- * @return array<mixed>
- */
+    /**
+     * Undocumented function
+     *
+     * @param  integer $page
+     * @return array<mixed>
+     */
     public function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
@@ -67,14 +67,48 @@ class ScraperService
                 $isAvailable = empty($node->filter('.product-flags')->text());
                 $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
 
-                return array(
+                $item =  array(
                     'name' => $productName,
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl
                 );
+               return  $this->denormalizer->denormalize($item, ProductDto::class);
             }
         );
         return $data;
+    }
+
+    private function splitReferences(ProductDto $item): ProductDto
+    {
+        foreach (BrandEnum::cases() as $brand) {
+            preg_match('/' . $brand->value . '/', $item->getName(), $matches);
+            if (!empty($matches)) {
+                $item->setBrand($matches[0]);
+            }
+        }
+
+        foreach (FormatEnum::cases() as $format) {
+            preg_match('/' . $format->value . '/', $item->getName(), $matches);
+            if (!empty($matches)) {
+                $item->setFormat($matches[0]);
+            }
+        }
+
+        foreach (PosesEnum::cases() as $poses) {
+            preg_match('/' . $poses->value . '/', $item->getName(), $matches);
+            if (!empty($matches)) {
+                $item->setPoses($matches[0]);
+            }
+        }
+
+        foreach (SensibilityEnum::cases() as $sensibility) {
+            preg_match('/' . $sensibility->value . '/', $item->getName(), $matches);
+            if (!empty($matches)) {
+                $item->setSensibility($matches[0]);
+            }
+        }
+
+        return $item;
     }
 }

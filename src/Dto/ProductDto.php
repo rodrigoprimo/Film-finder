@@ -13,6 +13,14 @@ class ProductDto
 
     public string $productUrl;
 
+    public ?string $brand = null;
+
+    public ?string $format = null;
+
+    public ?string $poses = null;
+
+    public ?string $sensibility = null;
+
     /**
      * Get the value of name
      */
@@ -89,6 +97,86 @@ class ProductDto
     public function setProductUrl(string $productUrl): ProductDto
     {
         $this->productUrl = $productUrl;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of brand
+     */ 
+    public function getBrand(): ?string
+    {
+        return $this->brand;
+    }
+
+    /**
+     * Set the value of brand
+     *
+     * @return  self
+     */ 
+    public function setBrand(?string $brand): ProductDto
+    {
+        $this->brand = $brand;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of format
+     */ 
+    public function getFormat(): ?string
+    {
+        return $this->format;
+    }
+
+    /**
+     * Set the value of format
+     *
+     * @return  self
+     */ 
+    public function setFormat(?string $format): ProductDto
+    {
+        $this->format = $format;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of poses
+     */ 
+    public function getPoses(): ?string
+    {
+        return $this->poses;
+    }
+
+    /**
+     * Set the value of poses
+     *
+     * @return  self
+     */ 
+    public function setPoses(?string $poses): ProductDto
+    {
+        $this->poses = $poses;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of sensibility
+     */ 
+    public function getSensibility(): ?string
+    {
+        return $this->sensibility;
+    }
+
+    /**
+     * Set the value of sensibility
+     *
+     * @return  self
+     */ 
+    public function setSensibility(?string $sensibility): ProductDto
+    {
+        $this->sensibility = $sensibility;
 
         return $this;
     }
