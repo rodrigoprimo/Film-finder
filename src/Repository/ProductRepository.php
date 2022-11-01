@@ -2,9 +2,11 @@
 
 namespace App\Repository;
 
+use App\Dto\FilterDto;
 use App\Entity\Product;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Common\Collections\ArrayCollection;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -39,28 +41,61 @@ class ProductRepository extends ServiceEntityRepository
         }
     }
 
-//    /**
-//     * @return Product[] Returns an array of Product objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * @param  FilterDto $dto
+     * @return ArrayCollection
+     */
+    public function findWithFilters(FilterDto $dto): ArrayCollection
+    {
+        $query = $this->createQueryBuilder('p')
+            ->select('p', 's', 'pr')
+            ->join('p.seller', 's')
+            ->join('p.prices', 'pr');
 
-//    public function findOneBySomeField($value): ?Product
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if (!empty($dto->q)) {
+            $query->andWhere("p.name LIKE '%$dto->q%'");
+        }
+
+        if ($dto->isAvailable !== null) {
+            $query->andWhere("p.isAvailable = '$dto->isAvailable'");
+        }
+
+        if (!empty($dto->sensibility)) {
+            $query->andWhere("p.sensibility = '$dto->sensibility'");
+        }
+
+        if (!empty($dto->format)) {
+            $query->andWhere("p.format = '$dto->format'");
+        }
+
+        if (!empty($dto->brand)) {
+            $query->andwhere("p.brand = '$dto->brand'");
+        }
+        return $query->getQuery()->getResult();
+    }
+
+    //    /**
+    //     * @return Product[] Returns an array of Product objects
+    //     */
+    //    public function findByExampleField($value): array
+    //    {
+    //        return $this->createQueryBuilder('p')
+    //            ->andWhere('p.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->orderBy('p.id', 'ASC')
+    //            ->setMaxResults(10)
+    //            ->getQuery()
+    //            ->getResult()
+    //        ;
+    //    }
+
+    //    public function findOneBySomeField($value): ?Product
+    //    {
+    //        return $this->createQueryBuilder('p')
+    //            ->andWhere('p.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->getQuery()
+    //            ->getOneOrNullResult()
+    //        ;
+    //    }
 }

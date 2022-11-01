@@ -28,14 +28,23 @@ enum BrandEnum: string
     case YODICA = 'YODICA';
 
 
+    /**
+     * Undocumented function
+     *
+     * @return array<string>
+     */
     public static function getAllValues(): array
     {
         return array_column(BrandEnum::cases(), 'value');
     }
 
+    /**
+     * Undocumented function
+     *
+     * @return array<string>
+     */
     public static function getAllChoices(): array
     {
-        $choices = array();
         foreach (BrandEnum::cases() as $choice) {
             $choices[$choice->value] = $choice->value;
         }

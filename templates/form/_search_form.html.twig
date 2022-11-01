@@ -1,12 +1,14 @@
 
-    {{form_start(form)}}
-
     <div class="d-flex">
-    {{form_row(form.name)}}
-    {{form_row(form.isAvailable)}}
-    {{form_row(form.sensibility)}}
-    {{form_row(form.format)}}
-    {{form_row(form.brand)}}
+        {{form_start(form)}}
+            <div class="d-flex">
+                {{form_row(form.q)}}
+                {{form_row(form.isAvailable)}}
+                {{form_row(form.sensibility)}}
+                {{form_row(form.format)}}
+                {{form_row(form.brand)}}
+                    <input type='submit' value='Search'>
+            </div>
+        {{form_end(form)}}
+        <a href="{{path('app_index')}}"><button>All</button></a>
     </div>
-
-    {{form_end(form)}}
