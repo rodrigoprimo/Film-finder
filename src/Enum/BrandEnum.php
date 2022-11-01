@@ -2,7 +2,8 @@
 
 namespace App\Enum;
 
-enum BrandEnum: string {
+enum BrandEnum: string
+{
 
     case ADOX = 'ADOX';
     case AGFA = 'AGFA';
@@ -25,5 +26,28 @@ enum BrandEnum: string {
     case SANTA_1000 = 'SANTA 1000';
     case STREET_CANDY = 'STREET CANDY';
     case YODICA = 'YODICA';
-}
 
+
+    /**
+     * Undocumented function
+     *
+     * @return array<string>
+     */
+    public static function getAllValues(): array
+    {
+        return array_column(BrandEnum::cases(), 'value');
+    }
+
+    /**
+     * Undocumented function
+     *
+     * @return array<string>
+     */
+    public static function getAllChoices(): array
+    {
+        foreach (BrandEnum::cases() as $choice) {
+            $choices[$choice->value] = $choice->value;
+        }
+        return $choices;
+    }
+}

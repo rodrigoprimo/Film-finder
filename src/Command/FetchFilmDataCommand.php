@@ -66,7 +66,6 @@ class FetchFilmDataCommand extends Command
         $progressBar->start();
 
         foreach ($nationPhotoData as $item) {
-          //  dd($item);
             $registeredProduct = $this->productRepository->findOneBy(['name' => $item->getName()]);
 
             if (!$registeredProduct) {

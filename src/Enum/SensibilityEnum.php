@@ -21,4 +21,24 @@ enum SensibilityEnum: string
     case ISO_1000 = '1000';
     case ISO_1600 = '1600';
     case ISO_2000 = '2000';
+
+    /**
+     * @return array<string>
+     */
+    public static function getAllValues(): array
+    {
+        return array_column(SensibilityEnum::cases(), 'value');
+    }
+
+    /**
+     * @return array<string>
+     */
+    public static function getAllChoices(): array
+    {
+        $choices = array();
+        foreach (SensibilityEnum::cases() as $choice) {
+            $choices[$choice->value] = $choice->value;
+        }
+        return $choices;
+    }
 }

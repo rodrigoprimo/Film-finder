@@ -2,7 +2,10 @@
 
 namespace App\Controller;
 
-use App\Repository\ProductRepository;
+use App\Dto\FilterDto;
+use App\Form\SearchType;
+
+use App\Manager\ProductManager;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,21 +16,25 @@ class DefaultController extends AbstractController
 {
     #[Route('/', name: 'app_index')]
     public function index(
-        ProductRepository $productRepository,
+        ProductManager $productManager,
         PaginatorInterface $paginator,
         Request $request
-    ): Response 
-    {
-       $products = $productRepository->findAll();
-      
-       $pagination = $paginator->paginate(
-        $products,
-        $request->query->getInt('page', 1),
-        50
-    );
+    ): Response {
+        $dto = new FilterDto();
+        $form = $this->createForm(SearchType::class, $dto);
+        $form->handleRequest($request);
+
+        $products = $productManager->findWithFilters($dto);
+        $limit = 25;
+
+        $pagination = $paginator->paginate(
+            $products,
+            $request->query->getInt('page', 1),
+            $limit
+        );
 
         return $this->render('/default/index.html.twig', array(
-            'products' => $products,
+            'form' => $form->createView(),
             'pagination' => $pagination
         ));
     }
