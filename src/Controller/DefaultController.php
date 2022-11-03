@@ -24,6 +24,9 @@ class DefaultController extends AbstractController
         $form = $this->createForm(SearchType::class, $dto);
         $form->handleRequest($request);
 
+       $dto->sort = $request->query->get('sort');
+       $dto->direction = $request->query->get('direction');
+
         $products = $productManager->findWithFilters($dto);
         $limit = 25;
 
