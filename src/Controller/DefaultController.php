@@ -10,6 +10,7 @@ use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 class DefaultController extends AbstractController
@@ -24,8 +25,8 @@ class DefaultController extends AbstractController
         $form = $this->createForm(SearchType::class, $dto);
         $form->handleRequest($request);
 
-       $dto->sort = $request->query->get('sort');
-       $dto->direction = $request->query->get('direction');
+        $dto->sort = $request->query->get('sort');
+        $dto->direction = $request->query->get('direction');
 
         $products = $productManager->findWithFilters($dto);
         $limit = 25;
