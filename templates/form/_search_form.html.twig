@@ -1,5 +1,5 @@
 
-    <div class="d-flex">
+    <div class="d-flex align-items-start">
         {{form_start(form)}}
             <div class="d-flex">
                 {{form_row(form.q)}}
@@ -12,3 +12,12 @@
         {{form_end(form)}}
         <a href="{{path('app_index')}}"><button>All</button></a>
     </div>
+
+<script>
+let inputs = document.querySelectorAll('input, .form-select');
+
+inputs.forEach(input => input.addEventListener('change', function(e){
+    this.form.submit();
+}));
+
+</script>

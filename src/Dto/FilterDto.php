@@ -14,4 +14,10 @@ class FilterDto
 
     public ?string $brand = null;
 
+    public ?string $page;
+
+    public ?string $sort;
+
+    public ?string $direction;
+
 }

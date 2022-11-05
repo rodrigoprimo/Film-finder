@@ -32,7 +32,10 @@ class SearchType extends AbstractType
             ->add('sensibility', ChoiceType::class, array(
                 'placeholder' => 'All',
                 'required' => false,
-                'choices' => SensibilityEnum::getAllChoices()
+                'choices' => SensibilityEnum::getAllChoices(),
+                'attr' => array(
+               //     'onchange' => "this.form.submit();"
+                )
             ))
             ->add('format', ChoiceType::class, array(
                 'placeholder' => 'All',
@@ -45,7 +48,10 @@ class SearchType extends AbstractType
                 array(
                     'required' => false,
                     'choices' => BrandEnum::getAllChoices(),
-                    'placeholder' => 'All'
+                    'placeholder' => 'All',
+                    'attr' => array(
+                      //  'onchange' => "this.form.submit();"
+                    )
                 ),
             );
     }
@@ -55,7 +61,8 @@ class SearchType extends AbstractType
         $resolver->setDefaults([
             'data_class' => FilterDto::class,
             'method' => 'GET',
-            'csrf_protection' => false
+            'csrf_protection' => false,
+            'allow_extra_fields' => true
         ]);
     }
 

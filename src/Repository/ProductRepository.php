@@ -71,7 +71,12 @@ class ProductRepository extends ServiceEntityRepository
         if (!empty($dto->brand)) {
             $query->andwhere("p.brand = '$dto->brand'");
         }
-        return $query->getQuery()->getResult();
+
+        if (!empty($dto->sort) && !empty($dto->direction)) {
+            $query->orderBy("p.$dto->sort", $dto->direction);
+        }
+   
+        return new ArrayCollection($query->getQuery()->getResult());
     }
 
     //    /**
