@@ -49,8 +49,8 @@ class ProductRepository extends ServiceEntityRepository
     {
         $query = $this->createQueryBuilder('p')
             ->select('p', 's', 'pr')
-            ->join('p.seller', 's')
-            ->join('p.prices', 'pr');
+            ->leftjoin('p.seller', 's')
+            ->leftjoin('p.prices', 'pr');
 
         if (!empty($dto->q)) {
             $query->andWhere("p.name LIKE '%$dto->q%'");
@@ -75,7 +75,7 @@ class ProductRepository extends ServiceEntityRepository
         if (!empty($dto->sort) && !empty($dto->direction)) {
             $query->orderBy("p.$dto->sort", $dto->direction);
         }
-   
+
         return new ArrayCollection($query->getQuery()->getResult());
     }
 

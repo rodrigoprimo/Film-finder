@@ -5,8 +5,9 @@ namespace App\DataFixtures;
 use App\Entity\Seller;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 
-class SellerFixtures extends Fixture
+class SellerFixtures extends Fixture implements FixtureGroupInterface
 {
 
     public const SELLER_LIST = array(
@@ -23,10 +24,17 @@ class SellerFixtures extends Fixture
             $seller = new Seller();
             $seller->setName($key)
                 ->setUrl($value);
+
+            $this->addReference($key, $seller);
             $manager->persist($seller);
         }
 
 
         $manager->flush();
+    }
+
+    public static function getGroups(): array
+    {
+        return ['seller'];
     }
 }
