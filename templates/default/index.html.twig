@@ -21,7 +21,7 @@
 		<div class=" d-flex justify-content-end">{{ knp_pagination_render(pagination) }}</div>
 		<table class="table">
 			<thead>
-				<th>{{ knp_pagination_sortable(pagination, 'Item', 'name') }}</th>
+				<th>{{ knp_pagination_sortable(pagination, 'Item', 'name', {'direction': 'desc'}) }}</th>
 				<th class='text-center'>Seller</th>
 				<th class='text-center'>Evolution</th>
 				<th class='text-center'>Price</th>
@@ -57,7 +57,10 @@
 						{% endfor %}
 							</td> 
 						<td class='text-center align-middle'>
-							<i class="bi bi-circle-fill" style="color:{{item.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
+						{% for p in item.prices %}
+							<i class="bi bi-circle-fill" style="color:{{ p.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i> <br>
+						{% endfor %}
+					
 						</td>
 						<th class='text-center text-muted date-small align-middle'>{{item.updatedAt|date('d/m/Y H:i:s')}}</th>
 					</tr>

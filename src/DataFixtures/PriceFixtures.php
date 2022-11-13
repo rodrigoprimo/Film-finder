@@ -4,7 +4,6 @@ namespace App\DataFixtures;
 
 use App\Entity\Price;
 use App\Manager\ProductManager;
-use App\Repository\ProductRepository;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -34,7 +33,8 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
                     rand(10, 5000) / 100,
                     'EUR',
                     $product,
-                    $seller
+                    $seller,
+                    rand(0,1)
                 );
 
                 $price->setPreviousPrice(rand(10, 5000) / 100);

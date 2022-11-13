@@ -72,7 +72,6 @@ class FetchFilmDataCommand extends Command
                 $product = new Product(
                     $item->getBrand(),
                     $item->getName(),
-                    $item->getIsAvailable(),
                     $item->getProductUrl(),
                     $item->getFormat(),
                     $item->getPoses(),
@@ -86,7 +85,8 @@ class FetchFilmDataCommand extends Command
                     $item->getPrice(),
                     'EUR',
                     $product,
-                    $seller
+                    $seller,
+                    $item->getIsAvailable()
                 );
 
                 $this->em->persist($product);
@@ -99,10 +99,10 @@ class FetchFilmDataCommand extends Command
                 ]);
 
                 $registeredPrice->setPreviousPrice($registeredPrice->getCurrentPrice())
-                    ->setCurrentPrice($item->getPrice());
+                    ->setCurrentPrice($item->getPrice())
+                    ->setIsAvailable($item->getIsAvailable());
 
-                $registeredProduct->setIsAvailable($item->getIsAvailable())
-                    ->setUpdatedAt(new DateTimeImmutable());
+                $registeredProduct->setUpdatedAt(new DateTimeImmutable());
 
                 $this->em->persist($registeredProduct);
                 $this->em->persist($registeredPrice);

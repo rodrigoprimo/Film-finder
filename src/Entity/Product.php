@@ -23,9 +23,6 @@ class Product
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $reference = null;
 
-    #[ORM\Column]
-    private ?bool $isAvailable = null;
-
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $sensibility = null;
 
@@ -60,7 +57,6 @@ class Product
     public function __construct(
         ?string $brand,
         string $name,
-        bool $isAvailable,
         string $productUrl,
         ?string $format,
         ?string $poses,
@@ -70,7 +66,6 @@ class Product
         $this->brand = $brand;
         $this->seller = new ArrayCollection();
         $this->name = $name;
-        $this->isAvailable = $isAvailable;
         $this->productUrl = $productUrl;
         $this->prices = new ArrayCollection();
         $this->updatedAt = new DateTimeImmutable();
@@ -105,18 +100,6 @@ class Product
     public function setReference(?string $reference): self
     {
         $this->reference = $reference;
-
-        return $this;
-    }
-
-    public function isIsAvailable(): ?bool
-    {
-        return $this->isAvailable;
-    }
-
-    public function setIsAvailable(bool $isAvailable): self
-    {
-        $this->isAvailable = $isAvailable;
 
         return $this;
     }

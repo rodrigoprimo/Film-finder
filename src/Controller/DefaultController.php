@@ -25,8 +25,8 @@ class DefaultController extends AbstractController
         $form = $this->createForm(SearchType::class, $dto);
         $form->handleRequest($request);
 
-        $dto->sort = $request->query->get('sort');
-        $dto->direction = $request->query->get('direction');
+        $dto->sort = $request->query->get('sort') ?? 'name';
+        $dto->direction = $request->query->get('direction') ?? 'ASC';
 
         $products = $productManager->findWithFilters($dto);
         $limit = 25;
@@ -41,5 +41,11 @@ class DefaultController extends AbstractController
             'form' => $form->createView(),
             'pagination' => $pagination
         ));
+    }
+
+    
+    #[Route('/template', name: 'app_template')]
+    public function templateTest(){
+        return $this->render('/tables/basic-table.html.twig');
     }
 }

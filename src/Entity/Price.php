@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\PriceRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PriceRepository::class)]
@@ -31,19 +29,23 @@ class Price
     #[ORM\ManyToOne(inversedBy: 'prices')]
     private ?Seller $seller = null;
 
+    #[ORM\Column]
+    private ?bool $isAvailable = null;
+
 
     public function __construct(
         float $currentPrice,
         string $currency,
         Product $product,
-        Seller $seller
+        Seller $seller,
+        bool $isAvailable
         )
     {
         $this->currentPrice = $currentPrice;
         $this->currency = $currency;
         $this->product = $product;
         $this->seller = $seller;
-    
+        $this->isAvailable = $isAvailable;
     }
 
     public function getId(): ?int
@@ -107,6 +109,18 @@ class Price
     public function setSeller(?Seller $seller): self
     {
         $this->seller = $seller;
+
+        return $this;
+    }
+
+    public function isAvailable(): ?bool
+    {
+        return $this->isAvailable;
+    }
+
+    public function setIsAvailable(bool $isAvailable): self
+    {
+        $this->isAvailable = $isAvailable;
 
         return $this;
     }
