@@ -26,6 +26,14 @@ class ProductManager
     }
 
     /**
+     * @param  [int]  $id
+     * @return Product
+     */
+    public function findOneById($id): Product {
+        return $this->productRepository->findOneById($id);
+    }
+
+    /**
      * @param  FilterDto $dto
      * @return ArrayCollection
      */

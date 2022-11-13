@@ -1,0 +1,51 @@
+
+		<table class="table">
+			<thead>
+				<th>Item</th>
+				<th class='text-center'>Seller</th>
+				<th class='text-center'>Evolution</th>
+				<th class='text-center'>Price</th>
+				<th class=''>
+					isAvailable
+				</th>
+				<th class='text-center'>Last Update</th>
+			</thead>
+			<tbody>
+
+				<tr>
+					<th>
+						<a href="{{path('app_item_details', {id: item.id})}}" class='product-name'>{{item.name}}</a>
+					</th>
+					<th class=' text-center'>
+						{% for s in item.prices %}
+							<a href="{{s.seller.url}}">
+								<span class="badge text-bg-warning">{{s.seller.name}}</span><br></a>
+						{% endfor %}
+					</th>
+					<td class='text-center'>
+						{% if item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
+							<span style="color:#1631f7;; font-size: 20px;">=</span>
+						{% elseif item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
+							<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i>
+						{% else %}
+							<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i>
+						{% endif %}
+					</td>
+					<td class='text-center align-middle'>
+						{% for p in item.prices %}
+							{{ p.currentPrice }}
+							€
+							<br>
+						{% endfor %}
+					</td>
+					<td class='text-center align-middle'>
+						{% for p in item.prices %}
+							<i class="bi bi-circle-fill" style="color:{{ p.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
+							<br>
+						{% endfor %}
+
+					</td>
+					<th class='text-center text-muted date-small align-middle'>{{item.updatedAt|date('d/m/Y H:i:s')}}</th>
+				</tr>
+			</tbody>
+		</table>

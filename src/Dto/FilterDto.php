@@ -6,7 +6,7 @@ class FilterDto
 {
     public ?string $q = null;
 
-    public ?bool $isAvailable = null;
+    public ?string $isAvailable = null;
 
     public ?string $sensibility = null;
 
