@@ -32,13 +32,16 @@ class Price
     #[ORM\Column]
     private ?bool $isAvailable = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $productUrl = null;
 
     public function __construct(
         float $currentPrice,
         string $currency,
         Product $product,
         Seller $seller,
-        bool $isAvailable
+        bool $isAvailable,
+        string $productUrl
         )
     {
         $this->currentPrice = $currentPrice;
@@ -46,6 +49,7 @@ class Price
         $this->product = $product;
         $this->seller = $seller;
         $this->isAvailable = $isAvailable;
+        $this->productUrl = $productUrl;
     }
 
     public function getId(): ?int
@@ -125,4 +129,15 @@ class Price
         return $this;
     }
 
+    public function getProductUrl(): ?string
+    {
+        return $this->productUrl;
+    }
+
+    public function setProductUrl(?string $productUrl): self
+    {
+        $this->productUrl = $productUrl;
+
+        return $this;
+    }
 }

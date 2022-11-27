@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use Faker\Factory;
 use App\Entity\Price;
 use App\Manager\ProductManager;
 use Doctrine\Persistence\ObjectManager;
@@ -20,6 +21,7 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
 
     public function load(ObjectManager $manager): void
     {
+        $faker = Factory::create();
 
         $products = $this->productManager->findAllProducts();
 
@@ -34,7 +36,8 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
                     'EUR',
                     $product,
                     $seller,
-                    rand(0,1)
+                    rand(0,1),
+                    $faker->url(),
                 );
 
                 $price->setPreviousPrice(rand(10, 5000) / 100);

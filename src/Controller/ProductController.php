@@ -14,7 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\UX\Turbo\TurboBundle;
 
-class DefaultController extends AbstractController
+class ProductController extends AbstractController
 {
     #[Route('/', name: 'app_index')]
     public function index(
@@ -76,9 +76,8 @@ class DefaultController extends AbstractController
 
     #[Route('/item/{id}', name: 'app_item_details')]
     public function showItemDetails(
-        $id = 1,
-        ProductManager $productManager,
-        Request $request){
+        int $id,
+        ProductManager $productManager){
 
         $item = $productManager->findOneById($id);
 

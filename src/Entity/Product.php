@@ -41,9 +41,6 @@ class Product
     #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products')]
     private Collection $seller;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    private ?string $productUrl = null;
-
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
@@ -57,7 +54,6 @@ class Product
     public function __construct(
         ?string $brand,
         string $name,
-        string $productUrl,
         ?string $format,
         ?string $poses,
         ?string $sensibility,
@@ -66,7 +62,6 @@ class Product
         $this->brand = $brand;
         $this->seller = new ArrayCollection();
         $this->name = $name;
-        $this->productUrl = $productUrl;
         $this->prices = new ArrayCollection();
         $this->updatedAt = new DateTimeImmutable();
         $this->format = $format;
@@ -185,18 +180,6 @@ class Product
     public function removeSeller(Seller $seller): self
     {
         $this->seller->removeElement($seller);
-
-        return $this;
-    }
-
-    public function getProductUrl(): ?string
-    {
-        return $this->productUrl;
-    }
-
-    public function setProductUrl(?string $productUrl): self
-    {
-        $this->productUrl = $productUrl;
 
         return $this;
     }
