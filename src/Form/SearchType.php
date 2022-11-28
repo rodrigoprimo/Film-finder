@@ -62,7 +62,10 @@ class SearchType extends AbstractType
             'data_class' => FilterDto::class,
             'method' => 'GET',
             'csrf_protection' => false,
-            'allow_extra_fields' => true
+            'allow_extra_fields' => true,
+            'attr' => array(
+               // 'data-turbo-frame' => "main_table"
+            )
         ]);
     }
 

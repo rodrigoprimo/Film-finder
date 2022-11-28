@@ -31,7 +31,6 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface
             $product = new Product(
                 $randomBrand,
                 $randomProductName,
-                $faker->url(),
                 $randomFormat,
                 $randomPoses,
                 $randomSensibility
