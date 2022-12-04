@@ -26,10 +26,10 @@ class ProductManager
     }
 
     /**
-     * @param  [int]  $id
+     * @param  int  $id
      * @return Product
      */
-    public function findOneById($id): Product {
+    public function findOneById(int $id): Product {
         return $this->productRepository->findOneById($id);
     }
 
