@@ -1,4 +1,4 @@
-<div class="d-flex align-items-start">
+<div class="d-flex align-items-start" data-controller='search-form'>
 	{{form_start(form)}}
 	<div class="d-flex flex-column">
 		{{form_row(form.q)}}
@@ -6,7 +6,6 @@
 		{{form_row(form.sensibility)}}
 		{{form_row(form.format)}}
 		{{form_row(form.brand)}}
-		<input type='submit' value='Search'>
 		<a href="{{path('app_index')}}">
 			<button>All</button>
 		</a>

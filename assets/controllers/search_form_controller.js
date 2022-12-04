@@ -8,14 +8,10 @@ import { Controller } from '@hotwired/stimulus';
 export default class extends Controller {
 	
     connect() {
-
 		let inputs = document.querySelectorAll('input, .form-select');
-
 		inputs.forEach((input) =>
 			input.addEventListener('change', function (e) {
-				this.form.submit();
-
-              // return $.ajax({url:'http://127.0.0.1:8000/?q=&isAvailable=&sensibility=&format=35&brand=REVOLOG'})
+				this.form.requestSubmit();
 			})
 		);
 	}
