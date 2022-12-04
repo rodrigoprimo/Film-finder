@@ -9,9 +9,7 @@ use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\UX\Turbo\TurboBundle;
 
 class ProductController extends AbstractController
@@ -44,44 +42,17 @@ class ProductController extends AbstractController
         ));
     }
 
-   /* #[Route('/item', name: 'app_item')]
-    public function showItem(
-        ProductManager $productManager,
-        PaginatorInterface $paginator,
-        DenormalizerInterface $denormalizerInterface,
-        Request $request
-        ){
-
-            $query = $request->query->all();
-            $dto = $denormalizerInterface->denormalize($query, FilterDto::class);
-           
-            $dto->sort = $request->query->get('sort') ?? 'name';
-            $dto->direction = $request->query->get('direction') ?? 'ASC';
-       
-            $products = $productManager->findWithFilters($dto);
-            $limit = 10;
-    
-            $pagination = $paginator->paginate(
-                $products,
-                $request->query->getInt('page', 1),
-                $limit
-            );
-
-        $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
-        return $this->render('component/_item_table.html.twig', array(
-            'pagination' => $pagination
-           
-        ));
-    }*/
-
     #[Route('/item/{id}', name: 'app_item_details')]
     public function showItemDetails(
         int $id,
-        ProductManager $productManager){
+        Request $request,
+        ProductManager $productManager
+    ) {
 
         $item = $productManager->findOneById($id);
 
-        return $this->render('component/_details.html.twig', array(
+        $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
+        return $this->render('component/_details.stream.html.twig', array(
             'item' => $item
         ));
     }
