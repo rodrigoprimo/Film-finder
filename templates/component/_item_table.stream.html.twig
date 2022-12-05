@@ -1,16 +1,10 @@
 <turbo-stream action='update' target='main-table'>
 	<template>
+		<div class="d-flex align-items-center justify-content-between">	
 		<p>
-			<strong>
-				{{ pagination.getTotalItemCount }}
-				References found
-			</strong>
+			<strong>{{ pagination.getTotalItemCount }} References found</strong>
 		</p>
-		<div class="d-flex align-items-center justify-content-between">
-			<div class='col-auto' data-controller="table">
-				<button class='btn btn-sm btn-light' id="full_table">{{'table.button.show_more'|trans}}</button>
-			</div>
-			{{ knp_pagination_render(pagination) }}
+				<div>{{ knp_pagination_render(pagination) }}</div>
 		</div>
 		<div class="scrollable table-container">
 			<table class="table">
@@ -19,29 +13,22 @@
 					<th class='text-center'>Seller</th>
 					<th class='text-center'>Evolution</th>
 					<th class='text-center'>Price</th>
-					<th class='' {% if pagination.isSorted(['isAvailable']) %} class="sorted" {% endif %}>
-						{{ knp_pagination_sortable(pagination, 'Available', 'isAvailable') }}
+					<th class='text-center' {% if pagination.isSorted(['pr.isAvailable	']) %} class="sorted" {% endif %}>
+						{{ knp_pagination_sortable(pagination, 'Available', 'prices.is_available') }}
 					</th>
 					<th class='text-center'>Last Update</th>
 				</thead>
 				<tbody>
 					{% for item in pagination %}
 						<tr>
-							<th>
+							<th class='align-middle'>
 								<a href="{{path('app_item_details', {id: item.id})}}" class='product-name'>{{item.name}}</a>
 							</th>
-							<th class='text-center'>
-
-								<div class='seller-full d-none'>
-									{% for s in item.prices %}
-										<a href="{{s.seller.url}}">
-											<span class="badge text-bg-warning">{{s.seller.name}}</span><br></a>
-									{% endfor %}
-								</div>
+							<th class='text-center align-middle'>	
 								{% set seller_label = item.prices|length > 1 ? 'sellers' : 'seller' %}
 								<span class="badge text-bg-warning seller-count">{{item.prices|length ~ ' ' ~ seller_label}}</span>
 							</th>
-							<td class='text-center'>
+							<td class='text-center align-middle'>
 								{% if item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
 									<span style="color:#1631f7;; font-size: 20px;">=</span>
 								{% elseif item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
@@ -51,17 +38,11 @@
 								{% endif %}
 							</td>
 							<td class='text-center align-middle'>
-								{% for p in item.prices %}
-									{{ p.currentPrice }}
-									€
-									<br>
-								{% endfor %}
+							{{price_range(item.prices)}}
 							</td>
 							<td class='text-center align-middle'>
-								{% for p in item.prices %}
-									<i class="bi bi-circle-fill" style="color:{{ p.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
+									<i class="bi bi-circle-fill" style="color:{{ item.prices|is_available ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
 									<br>
-								{% endfor %}
 							</td>
 							<th class='text-center text-muted date-small align-middle'>{{item.updatedAt|date('d/m/Y H:i:s')}}</th>
 						</tr>

@@ -1,33 +1,36 @@
 <turbo-stream action='update' target='item_details'>
 	<template>
+	{# {{dump(item)}} #}
 		<h2>{{item.name}}</h2>
 		<table class="table">
 			<thead>
 				<th class='text-center'>Seller</th>
 				<th class='text-center'>Evolution</th>
 				<th class='text-center'>Price</th>
-				<th class=''>
-					isAvailable
+				<th class='text-center'>
+					Available
 				</th>
-				<th></th>
+				<th class='text-center'></th>
 				<th class='text-center'>Last Update</th>
 			</thead>
 			<tbody>
 				<tr>
-					<th class='text-center'>
+					<th class='text-center align-middle'>
 						{% for s in item.prices %}
-							<a href="{{s.seller.url}}">
+							<a href="{{s.seller.url}}" target="_blank">
 								<span class="badge text-bg-warning">{{s.seller.name}}</span><br></a>
 						{% endfor %}
 					</th>
 					<td class='text-center'>
+					{% for s in item.prices %}
 						{% if item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
-							<span style="color:#1631f7;; font-size: 20px;">=</span>
+							<span style="color:#1631f7;; font-size: 20px;">=</span><br>
 						{% elseif item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
-							<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i>
+							<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i><br>
 						{% else %}
-							<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i>
+							<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i><br>
 						{% endif %}
+						{% endfor %}
 					</td>
 					<td class='text-center align-middle'>
 						{% for p in item.prices %}
@@ -42,11 +45,11 @@
 							<br>
 						{% endfor %}
 					</td>
-					<th>
+					<th class="text-center align-middle">
 						{% for item in item.prices %}
-							<a href="{{item.productUrl}}" target='_blank'>
-								<span class="badge text-bg-light">Voir</span>
-							</a><br>
+								<a href="{{item.productUrl}}" target='_blank'>
+									<span class="badge text-bg-light">Voir</span>
+								</a><br>
 						{% endfor %}
 					</th>
 					<th class='text-center text-muted date-small align-middle'>{{item.updatedAt|date('d/m/Y H:i:s')}}</th>
