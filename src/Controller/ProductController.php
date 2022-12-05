@@ -47,7 +47,7 @@ class ProductController extends AbstractController
         int $id,
         Request $request,
         ProductManager $productManager
-    ) {
+    ): Response {
 
         $item = $productManager->findOneById($id);
 

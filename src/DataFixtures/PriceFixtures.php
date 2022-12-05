@@ -36,7 +36,7 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
                     'EUR',
                     $product,
                     $seller,
-                    rand(0,1),
+                    (bool) rand(0,1),
                     $faker->url(),
                 );
 

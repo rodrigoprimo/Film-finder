@@ -72,7 +72,6 @@ class FetchFilmDataCommand extends Command
                 $product = new Product(
                     $item->getBrand(),
                     $item->getName(),
-                    $item->getProductUrl(),
                     $item->getFormat(),
                     $item->getPoses(),
                     $item->getSensibility()
@@ -86,7 +85,8 @@ class FetchFilmDataCommand extends Command
                     'EUR',
                     $product,
                     $seller,
-                    $item->getIsAvailable()
+                    $item->getIsAvailable(),
+                    $item->getProductUrl(),
                 );
 
                 $this->em->persist($product);

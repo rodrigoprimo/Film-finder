@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use Faker\Factory;
+use App\Entity\Seller;
 use DateTimeImmutable;
 use App\Entity\Product;
 use App\Enum\BrandEnum;
@@ -21,10 +22,10 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface
 
         for ($i = 0; $i < 150; $i++) {
 
-            $randomBrand = array_rand(BrandEnum::getAllChoices());
-            $randomPoses = array_rand(PosesEnum::getAllChoices());
-            $randomSensibility =  array_rand(SensibilityEnum::getAllChoices());
-            $randomFormat = array_rand(FormatEnum::getAllChoices());
+            $randomBrand = (string) array_rand(BrandEnum::getAllChoices());
+            $randomPoses = (string) array_rand(PosesEnum::getAllChoices());
+            $randomSensibility = (string) array_rand(SensibilityEnum::getAllChoices());
+            $randomFormat = (string) array_rand(FormatEnum::getAllChoices());
 
             $randomProductName = $randomBrand . ' ' . $randomSensibility . ' ' . $randomFormat . ' ' . $randomPoses .  ' - ' . $faker->lastName();
 
@@ -39,7 +40,10 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface
             $product->setCreatedAt(new DateTimeImmutable());
 
             for($j = 0; $j < rand(1, 4); $j++ ){
-                $product->addSeller($this->getReference(array_rand(SellerFixtures::SELLER_LIST)));
+
+                /** @var Seller $seller */
+                $seller = $this->getReference(array_rand(SellerFixtures::SELLER_LIST));
+                $product->addSeller($seller);
             }
          
             $manager->persist($product);
