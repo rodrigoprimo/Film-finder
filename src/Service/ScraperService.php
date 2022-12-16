@@ -9,12 +9,14 @@ use App\Enum\PosesEnum;
 use App\Enum\FormatEnum;
 use App\Enum\SensibilityEnum;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ScraperService
 {
 
+    private ?Collection $mergedData; 
     private ParameterBagInterface $parameters;
     private DenormalizerInterface $denormalizer;
 
@@ -22,8 +24,8 @@ class ScraperService
     {
         $this->parameters = $parameters;
         $this->denormalizer = $denormalizer;
+        $this->mergedData = new ArrayCollection();
     }
-
 
 
     public function nationPhotoScraper(): ArrayCollection
@@ -31,29 +33,39 @@ class ScraperService
 
         $pageCount = 1;
         $data = new ArrayCollection();
-        $mergedData = new ArrayCollection();
         while ($this->nationPhotoFetchPage($pageCount)) {
 
             $data->add($this->nationPhotoFetchPage($pageCount));
             $pageCount++;
         }
 
-        foreach ($data as $page) {
-            foreach ($page as $item) {
-                $this->splitReferences($item);
-                $mergedData->add($item);
-            }
-        }
-        return $mergedData;
+        $this->addToMergedData($data);
+        return $data;
     }
 
+    public function laboArgentiqueScraper(): ArrayCollection
+    {
+
+        $pageCount = 1;
+        $data = new ArrayCollection();
+        while ($this->laboArgentiqueFetchPage($pageCount)) {
+
+            $data->add($this->laboArgentiqueFetchPage($pageCount));
+            $pageCount++;
+        }
+
+        $this->addToMergedData($data);
+        return $data;
+    }
+
+   
     /**
      * Undocumented function
      *
      * @param  integer $page
      * @return array<mixed>
      */
-    public function nationPhotoFetchPage(int $page = 1): array
+    private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
 
@@ -73,7 +85,30 @@ class ScraperService
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl
                 );
-               return  $this->denormalizer->denormalize($item, ProductDto::class);
+                return  $this->denormalizer->denormalize($item, ProductDto::class);
+            }
+        );
+        return $data;
+    }
+
+    public function laboArgentiqueFetchPage(int $page = 1)
+    {
+        $client = new Client();
+        $crawler = $client->request('GET', 'https://labo-argentique.com/10-pellicule-photo' . '?page=' . $page);
+        $data = $crawler->filter('.product-miniature')->each(
+            function ($node) {
+                $productName =  $node->filter('.product-title')->text();
+                $productPrice = str_replace(',', '.', $node->filter('.product-price-and-shipping span:nth-of-type(2)')->text());
+                $isAvailable = !preg_match('/disabled/', $node->filter('.btn-quick_add_cart')->attr('class'));
+                $productUrl = $node->filter('.product-thumbnail > a')->attr('href');
+
+                $item =  array(
+                    'name' => $productName,
+                    'price' => floatval($productPrice),
+                    'is_available' => $isAvailable,
+                    'product_url' => $productUrl
+                );
+                return  $this->denormalizer->denormalize($item, ProductDto::class);
             }
         );
         return $data;
@@ -110,5 +145,34 @@ class ScraperService
         }
 
         return $item;
+    }
+
+    private function addToMergedData(Collection $data): void {
+        foreach ($data as $page) {
+            foreach ($page as $item) {
+                $this->splitReferences($item);
+                $this->mergedData->add($item);
+            }
+        }
+    }
+    
+    /**
+     * Get the value of mergedData
+     */ 
+    public function getMergedData()
+    {
+        return $this->mergedData;
+    }
+
+    /**
+     * Set the value of mergedData
+     *
+     * @return  self
+     */ 
+    public function setMergedData($mergedData)
+    {
+        $this->mergedData = $mergedData;
+
+        return $this;
     }
 }
