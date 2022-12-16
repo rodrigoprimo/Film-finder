@@ -1,8 +1,11 @@
 .scrollable {
     overflow-y: scroll;
-    height: 50vh;
+    height: 40vh;
 }
 
-.table th {
-    padding: 0 !important;
+.table {
+font-size: 13px;
+    th {
+        padding: 0 !important;
+    }
 }

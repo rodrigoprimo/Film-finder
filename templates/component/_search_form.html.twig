@@ -5,10 +5,15 @@
 		{{form_row(form.isAvailable)}}
 		{{form_row(form.sensibility)}}
 		{{form_row(form.format)}}
-		{{form_row(form.brand)}}
-		<a href="{{path('app_index')}}">
-			<button>All</button>
-		</a>
+		<div class="d-flex align-items-end">
+
+			<div class="col-9">{{form_row(form.brand)}}</div>
+			<div class="col-5">
+				<a href="{{path('app_index')}}">
+					<button class='mb-1 ms-2'>All</button>
+				</a>
+			</div>
+		</div>
 	</div>
 </div>
 {{form_end(form)}}

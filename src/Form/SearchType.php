@@ -19,7 +19,10 @@ class SearchType extends AbstractType
     {
         $builder
             ->add('q', TextType::class, array(
-                'required' => false
+                'required' => false,
+                'row_attr' => array(
+                    'class' => 'mb-1'
+                )
             ))
             ->add('isAvailable', ChoiceType::class, array(
                 'placeholder' => 'All',
@@ -27,20 +30,25 @@ class SearchType extends AbstractType
                 'choices' => array(
                     'true' => true,
                     'false' => false
+                ), 'row_attr' => array(
+                    'class' => 'mb-1'
                 )
             ))
             ->add('sensibility', ChoiceType::class, array(
                 'placeholder' => 'All',
                 'required' => false,
                 'choices' => SensibilityEnum::getAllChoices(),
-                'attr' => array(
-               //     'onchange' => "this.form.submit();"
+                'row_attr' => array(
+                    'class' => 'mb-1'
                 )
             ))
             ->add('format', ChoiceType::class, array(
                 'placeholder' => 'All',
                 'required' => false,
-                'choices' => FormatEnum::getAllChoices()
+                'choices' => FormatEnum::getAllChoices(),
+                'row_attr' => array(
+                    'class' => 'mb-1'
+                )
             ))
             ->add(
                 'brand',
@@ -49,8 +57,8 @@ class SearchType extends AbstractType
                     'required' => false,
                     'choices' => BrandEnum::getAllChoices(),
                     'placeholder' => 'All',
-                    'attr' => array(
-                      //  'onchange' => "this.form.submit();"
+                    'row_attr' => array(
+                        'class' => 'mb-1'
                     )
                 ),
             );
@@ -62,10 +70,7 @@ class SearchType extends AbstractType
             'data_class' => FilterDto::class,
             'method' => 'GET',
             'csrf_protection' => false,
-            'allow_extra_fields' => true,
-            'attr' => array(
-               // 'data-turbo-frame' => "main_table"
-            )
+            'allow_extra_fields' => true
         ]);
     }
 
