@@ -83,7 +83,8 @@ class ScraperService
                     'name' => $productName,
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
-                    'product_url' => $productUrl
+                    'product_url' => $productUrl,
+                    'seller' => 'Nation Photo'
                 );
                 return  $this->denormalizer->denormalize($item, ProductDto::class);
             }
@@ -106,7 +107,8 @@ class ScraperService
                     'name' => $productName,
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
-                    'product_url' => $productUrl
+                    'product_url' => $productUrl,
+                    'seller' => 'Labo Argentique'
                 );
                 return  $this->denormalizer->denormalize($item, ProductDto::class);
             }

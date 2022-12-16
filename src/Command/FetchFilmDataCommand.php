@@ -58,8 +58,6 @@ class FetchFilmDataCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $seller = $this->sellerRepository->findOneBy(['name' => 'Nation Photo']);
-
         $this->scraperService->nationPhotoScraper();
         $this->scraperService->laboArgentiqueScraper();
         $data = $this->scraperService->getMergedData();
@@ -68,6 +66,7 @@ class FetchFilmDataCommand extends Command
         $progressBar->start();
 
         foreach ($data as $item) {
+            $seller = $this->sellerRepository->findOneBy(['name' => $item->getSeller()]);
             $registeredProduct = $this->productRepository->findOneBy(['name' => $item->getName()]);
 
             if (!$registeredProduct) {
