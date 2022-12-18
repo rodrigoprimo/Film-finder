@@ -11,11 +11,9 @@ use App\Repository\SellerRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -75,7 +73,8 @@ class FetchFilmDataCommand extends Command
                     $item->getName(),
                     $item->getFormat(),
                     $item->getPoses(),
-                    $item->getSensibility()
+                    $item->getSensibility(),
+                    $item->getReference()
                 );
 
                 $product->setCreatedAt(new DateTimeImmutable());
@@ -114,11 +113,9 @@ class FetchFilmDataCommand extends Command
             $progressBar->advance();
         }
         $this->em->flush();
-
         $progressBar->finish();
         $io->writeln(' - Completed !');
         $io->success('Data fetched successfully !');
-
         return Command::SUCCESS;
     }
 }

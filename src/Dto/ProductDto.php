@@ -23,6 +23,8 @@ class ProductDto
 
     public string $seller;
 
+    public ?string $reference = null; 
+
     /**
      * Get the value of name
      */
@@ -191,6 +193,26 @@ class ProductDto
     public function setSeller(string $seller): ProductDto
     {
         $this->seller = $seller;
+        return $this;
+    }
+
+    /**
+     * Get the value of reference
+     */ 
+    public function getReference()
+    {
+        return $this->reference;
+    }
+
+    /**
+     * Set the value of reference
+     *
+     * @return  self
+     */ 
+    public function setReference($reference)
+    {
+        $this->reference = $reference;
+
         return $this;
     }
 }

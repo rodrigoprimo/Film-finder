@@ -8,6 +8,7 @@ use App\Enum\BrandEnum;
 use App\Enum\PosesEnum;
 use App\Enum\FormatEnum;
 use App\Enum\SensibilityEnum;
+use App\Helper\StringHelper;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
@@ -80,7 +81,7 @@ class ScraperService
                 $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
 
                 $item =  array(
-                    'name' => $productName,
+                    'name' => StringHelper::formatProductName($productName),
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl,
@@ -104,7 +105,7 @@ class ScraperService
                 $productUrl = $node->filter('.product-thumbnail > a')->attr('href');
 
                 $item =  array(
-                    'name' => $productName,
+                    'name' => StringHelper::formatProductName($productName),
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl,
@@ -118,10 +119,12 @@ class ScraperService
 
     private function splitReferences(ProductDto $item): ProductDto
     {
+        $itemReference = $item->getName();
         foreach (BrandEnum::cases() as $brand) {
-            preg_match('/' . $brand->value . '/', $item->getName(), $matches);
+            preg_match('/' . $brand->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setBrand($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
 
@@ -129,6 +132,7 @@ class ScraperService
             preg_match('/' . $format->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setFormat($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
 
@@ -136,16 +140,18 @@ class ScraperService
             preg_match('/' . $poses->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setPoses($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
 
         foreach (SensibilityEnum::cases() as $sensibility) {
-            preg_match('/' . $sensibility->value . '/', $item->getName(), $matches);
+            preg_match('/' . $sensibility->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setSensibility($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
-
+        $item->setReference(StringHelper::formatProductReference($itemReference));
         return $item;
     }
 
@@ -164,17 +170,5 @@ class ScraperService
     public function getMergedData()
     {
         return $this->mergedData;
-    }
-
-    /**
-     * Set the value of mergedData
-     *
-     * @return  self
-     */ 
-    public function setMergedData($mergedData)
-    {
-        $this->mergedData = $mergedData;
-
-        return $this;
     }
 }

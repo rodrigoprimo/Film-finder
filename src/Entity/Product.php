@@ -57,6 +57,7 @@ class Product
         ?string $format,
         ?string $poses,
         ?string $sensibility,
+        ?string $reference
         )
     {
         $this->brand = $brand;
@@ -67,6 +68,7 @@ class Product
         $this->format = $format;
         $this->poses = $poses;
         $this->sensibility = $sensibility;
+        $this->reference = $reference;
     }
 
     public function getId(): ?int
