@@ -42,6 +42,7 @@ class ProductController extends AbstractController
         ));
     }
 
+    
     #[Route('/item/{id}', name: 'app_item_details')]
     public function showItemDetails(
         int $id,

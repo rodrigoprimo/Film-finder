@@ -5,28 +5,58 @@ namespace App\Dto;
 class ProductDto
 {
 
+    /**
+     * @var string
+     */
     public string $name;
 
+    /**
+     * @var float
+     */
     public float $price;
 
+    /**
+     * @var boolean
+     */
     public bool $isAvailable;
 
+    /**
+     * @var string
+     */
     public string $productUrl;
 
+    /**
+     * @var string|null
+     */
     public ?string $brand = null;
 
+    /**
+     * @var string|null
+     */
     public ?string $format = null;
 
+    /**
+     * @var string|null
+     */
     public ?string $poses = null;
 
+    /**
+     * @var string|null
+     */
     public ?string $sensibility = null;
 
+    /**
+     * @var string
+     */
     public string $seller;
 
+    /**
+     * @var string|null
+     */
     public ?string $reference = null; 
 
     /**
-     * Get the value of name
+     * @return string
      */
     public function getName(): string
     {
@@ -34,9 +64,8 @@ class ProductDto
     }
 
     /**
-     * Set the value of name
-     *
-     * @return  self
+     * @return ProductDto
+     * @param  string     $name
      */
     public function setName(string $name): ProductDto
     {
@@ -46,7 +75,7 @@ class ProductDto
     }
 
     /**
-     * Get the value of price
+     * @return float
      */
     public function getPrice(): float
     {
@@ -54,9 +83,8 @@ class ProductDto
     }
 
     /**
-     * Set the value of price
-     *
-     * @return  self
+     * @return ProductDto
+     * @param  float      $price
      */
     public function setPrice(float $price): ProductDto
     {
@@ -66,7 +94,7 @@ class ProductDto
     }
 
     /**
-     * Get the value of isAvailable
+     * @return boolean
      */
     public function getIsAvailable(): bool
     {
@@ -74,9 +102,8 @@ class ProductDto
     }
 
     /**
-     * Set the value of isAvailable
-     *
-     * @return  self
+     * @return ProductDto
+     * @param  boolean    $isAvailable
      */
     public function setIsAvailable(bool $isAvailable): ProductDto
     {
@@ -86,7 +113,7 @@ class ProductDto
     }
 
     /**
-     * Get the value of url
+     * @return string
      */
     public function getProductUrl(): string
     {
@@ -94,9 +121,8 @@ class ProductDto
     }
 
     /**
-     * Set the value of url
-     *
-     * @return  self
+     * @return ProductDto
+     * @param  string     $productUrl
      */
     public function setProductUrl(string $productUrl): ProductDto
     {
@@ -106,7 +132,7 @@ class ProductDto
     }
 
     /**
-     * Get the value of brand
+     * @return string|null
      */
     public function getBrand(): ?string
     {
@@ -114,9 +140,8 @@ class ProductDto
     }
 
     /**
-     * Set the value of brand
-     *
-     * @return  self
+     * @return ProductDto
+     * @param  string|null $brand
      */
     public function setBrand(?string $brand): ProductDto
     {
@@ -126,7 +151,7 @@ class ProductDto
     }
 
     /**
-     * Get the value of format
+     * @return string|null
      */
     public function getFormat(): ?string
     {
@@ -134,9 +159,8 @@ class ProductDto
     }
 
     /**
-     * Set the value of format
-     *
-     * @return  self
+     * @return ProductDto
+     * @param  string|null $format
      */
     public function setFormat(?string $format): ProductDto
     {
@@ -146,18 +170,17 @@ class ProductDto
     }
 
     /**
-     * Get the value of poses
+     * @return string|null
      */
     public function getPoses(): ?string
     {
         return $this->poses;
     }
 
-    /**
-     * Set the value of poses
-     *
-     * @return  self
-     */
+   /**
+    * @return ProductDto
+    * @param  string|null $poses
+    */
     public function setPoses(?string $poses): ProductDto
     {
         $this->poses = $poses;
@@ -166,7 +189,7 @@ class ProductDto
     }
 
     /**
-     * Get the value of sensibility
+     * @return string|null
      */
     public function getSensibility(): ?string
     {
@@ -174,9 +197,8 @@ class ProductDto
     }
 
     /**
-     * Set the value of sensibility
-     *
-     * @return  self
+     * @return ProductDto
+     * @param  string|null $sensibility
      */
     public function setSensibility(?string $sensibility): ProductDto
     {
@@ -185,11 +207,18 @@ class ProductDto
         return $this;
     }
 
+    /**
+     * @return string
+     */
     public function getSeller(): string
     {
         return $this->seller;
     }
 
+    /**
+     * @return ProductDto
+     * @param  string     $seller
+     */
     public function setSeller(string $seller): ProductDto
     {
         $this->seller = $seller;
@@ -197,19 +226,18 @@ class ProductDto
     }
 
     /**
-     * Get the value of reference
-     */ 
-    public function getReference()
+     * @return string|null
+     */
+    public function getReference(): ?string
     {
         return $this->reference;
     }
 
     /**
-     * Set the value of reference
-     *
-     * @return  self
-     */ 
-    public function setReference($reference)
+     * @return ProductDto
+     * @param  string|null $reference
+     */
+    public function setReference(?string $reference): ProductDto
     {
         $this->reference = $reference;
 

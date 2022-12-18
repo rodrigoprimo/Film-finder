@@ -4,20 +4,44 @@ namespace App\Dto;
 
 class FilterDto
 {
+    /**
+     * @var string|null
+     */
     public ?string $q = null;
 
+    /**
+     * @var string|null
+     */
     public ?string $isAvailable = null;
 
+    /**
+     * @var string|null
+     */
     public ?string $sensibility = null;
 
+    /**
+     * @var string|null
+     */
     public ?string $format;
 
+    /**
+     * @var string|null
+     */
     public ?string $brand = null;
 
+    /**
+     * @var string|null
+     */
     public ?string $page;
 
+    /**
+     * @var string|null
+     */
     public ?string $sort;
 
+    /**
+     * @var string|null
+     */
     public ?string $direction;
 
 }

@@ -17,10 +17,25 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 class ScraperService
 {
 
-    private ?Collection $mergedData; 
+    /**
+     * @var Collection|null
+     */
+    private ?Collection $mergedData;
+
+    /**
+     * @var ParameterBagInterface
+     */
     private ParameterBagInterface $parameters;
+
+    /**
+     * @var DenormalizerInterface
+     */
     private DenormalizerInterface $denormalizer;
 
+    /**
+     * @param  ParameterBagInterface $parameters
+     * @param  DenormalizerInterface $denormalizer
+     */
     public function __construct(ParameterBagInterface $parameters, DenormalizerInterface $denormalizer)
     {
         $this->parameters = $parameters;
@@ -29,6 +44,9 @@ class ScraperService
     }
 
 
+    /**
+     * @return ArrayCollection
+     */
     public function nationPhotoScraper(): ArrayCollection
     {
 
@@ -44,9 +62,11 @@ class ScraperService
         return $data;
     }
 
+    /**
+     * @return ArrayCollection
+     */
     public function laboArgentiqueScraper(): ArrayCollection
     {
-
         $pageCount = 1;
         $data = new ArrayCollection();
         while ($this->laboArgentiqueFetchPage($pageCount)) {
@@ -59,13 +79,10 @@ class ScraperService
         return $data;
     }
 
-   
-    /**
-     * Undocumented function
-     *
-     * @param  integer $page
-     * @return array<mixed>
-     */
+/**
+ * @return array <mixed>
+ * @param  integer $page
+ */
     private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
@@ -93,7 +110,11 @@ class ScraperService
         return $data;
     }
 
-    public function laboArgentiqueFetchPage(int $page = 1)
+   /**
+    * @return array <mixed>
+    * @param  integer $page
+    */
+    public function laboArgentiqueFetchPage(int $page = 1): array
     {
         $client = new Client();
         $crawler = $client->request('GET', 'https://labo-argentique.com/10-pellicule-photo' . '?page=' . $page);
@@ -117,6 +138,10 @@ class ScraperService
         return $data;
     }
 
+    /**
+     * @return ProductDto
+     * @param  ProductDto $item
+     */
     private function splitReferences(ProductDto $item): ProductDto
     {
         $itemReference = $item->getName();
@@ -155,7 +180,12 @@ class ScraperService
         return $item;
     }
 
-    private function addToMergedData(Collection $data): void {
+    /**
+     * @return void
+     * @param  Collection $data
+     */
+    private function addToMergedData(Collection $data): void
+    {
         foreach ($data as $page) {
             foreach ($page as $item) {
                 $this->splitReferences($item);
@@ -163,11 +193,11 @@ class ScraperService
             }
         }
     }
-    
-    /**
-     * Get the value of mergedData
-     */ 
-    public function getMergedData()
+
+   /**
+    * @return Collection|null
+    */
+    public function getMergedData(): ?Collection
     {
         return $this->mergedData;
     }
