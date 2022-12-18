@@ -9,6 +9,9 @@ use Doctrine\Common\Collections\Collection;
 
 class TwigExtension extends AbstractExtension
 {
+    /**
+     * @return array <mixed>
+     */
     public function getFilters(): array
     {
         return [
@@ -19,6 +22,9 @@ class TwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * @return array <mixed>
+     */
     public function getFunctions(): array
     {
         return [
@@ -26,7 +32,11 @@ class TwigExtension extends AbstractExtension
         ];
     }
 
-    public function priceRange(Collection $prices)
+    /**
+     * @return string
+     * @param  Collection $prices
+     */
+    public function priceRange(Collection $prices): string
     {
         $currentPrices = array();
         foreach ($prices as $price) {
@@ -34,11 +44,16 @@ class TwigExtension extends AbstractExtension
         }
         sort($currentPrices);
         return count($prices) === 1 ?
-            $price->getCurrentPrice() . '€' :
+            implode($currentPrices) . '€' :
             reset($currentPrices) . '€' . ' - ' . end($currentPrices) . '€';
     }
 
-    public function isAvailable(Collection $prices){
+    /**
+     * @return boolean
+     * @param  Collection $prices
+     */
+    public function isAvailable(Collection $prices): bool
+    {
         $availableItem = array();
         foreach ($prices as $price) {
             $availableItem[] = $price->isAvailable();

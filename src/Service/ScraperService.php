@@ -8,52 +8,82 @@ use App\Enum\BrandEnum;
 use App\Enum\PosesEnum;
 use App\Enum\FormatEnum;
 use App\Enum\SensibilityEnum;
+use App\Helper\StringHelper;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ScraperService
 {
 
+    /**
+     * @var Collection|null
+     */
+    private ?Collection $mergedData;
+
+    /**
+     * @var ParameterBagInterface
+     */
     private ParameterBagInterface $parameters;
+
+    /**
+     * @var DenormalizerInterface
+     */
     private DenormalizerInterface $denormalizer;
 
+    /**
+     * @param  ParameterBagInterface $parameters
+     * @param  DenormalizerInterface $denormalizer
+     */
     public function __construct(ParameterBagInterface $parameters, DenormalizerInterface $denormalizer)
     {
         $this->parameters = $parameters;
         $this->denormalizer = $denormalizer;
+        $this->mergedData = new ArrayCollection();
     }
 
 
-
+    /**
+     * @return ArrayCollection
+     */
     public function nationPhotoScraper(): ArrayCollection
     {
 
         $pageCount = 1;
         $data = new ArrayCollection();
-        $mergedData = new ArrayCollection();
         while ($this->nationPhotoFetchPage($pageCount)) {
 
             $data->add($this->nationPhotoFetchPage($pageCount));
             $pageCount++;
         }
 
-        foreach ($data as $page) {
-            foreach ($page as $item) {
-                $this->splitReferences($item);
-                $mergedData->add($item);
-            }
-        }
-        return $mergedData;
+        $this->addToMergedData($data);
+        return $data;
     }
 
     /**
-     * Undocumented function
-     *
-     * @param  integer $page
-     * @return array<mixed>
+     * @return ArrayCollection
      */
-    public function nationPhotoFetchPage(int $page = 1): array
+    public function laboArgentiqueScraper(): ArrayCollection
+    {
+        $pageCount = 1;
+        $data = new ArrayCollection();
+        while ($this->laboArgentiqueFetchPage($pageCount)) {
+
+            $data->add($this->laboArgentiqueFetchPage($pageCount));
+            $pageCount++;
+        }
+
+        $this->addToMergedData($data);
+        return $data;
+    }
+
+/**
+ * @return array <mixed>
+ * @param  integer $page
+ */
+    private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
 
@@ -68,23 +98,58 @@ class ScraperService
                 $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
 
                 $item =  array(
-                    'name' => $productName,
+                    'name' => StringHelper::formatProductName($productName),
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
-                    'product_url' => $productUrl
+                    'product_url' => $productUrl,
+                    'seller' => 'Nation Photo'
                 );
-               return  $this->denormalizer->denormalize($item, ProductDto::class);
+                return  $this->denormalizer->denormalize($item, ProductDto::class);
             }
         );
         return $data;
     }
 
+   /**
+    * @return array <mixed>
+    * @param  integer $page
+    */
+    public function laboArgentiqueFetchPage(int $page = 1): array
+    {
+        $client = new Client();
+        $crawler = $client->request('GET', 'https://labo-argentique.com/10-pellicule-photo' . '?page=' . $page);
+        $data = $crawler->filter('.product-miniature')->each(
+            function ($node) {
+                $productName =  $node->filter('.product-title')->text();
+                $productPrice = str_replace(',', '.', $node->filter('.product-price-and-shipping span:nth-of-type(2)')->text());
+                $isAvailable = !preg_match('/disabled/', $node->filter('.btn-quick_add_cart')->attr('class'));
+                $productUrl = $node->filter('.product-thumbnail > a')->attr('href');
+
+                $item =  array(
+                    'name' => StringHelper::formatProductName($productName),
+                    'price' => floatval($productPrice),
+                    'is_available' => $isAvailable,
+                    'product_url' => $productUrl,
+                    'seller' => 'Labo Argentique'
+                );
+                return  $this->denormalizer->denormalize($item, ProductDto::class);
+            }
+        );
+        return $data;
+    }
+
+    /**
+     * @return ProductDto
+     * @param  ProductDto $item
+     */
     private function splitReferences(ProductDto $item): ProductDto
     {
+        $itemReference = $item->getName();
         foreach (BrandEnum::cases() as $brand) {
-            preg_match('/' . $brand->value . '/', $item->getName(), $matches);
+            preg_match('/' . $brand->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setBrand($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
 
@@ -92,6 +157,7 @@ class ScraperService
             preg_match('/' . $format->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setFormat($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
 
@@ -99,16 +165,40 @@ class ScraperService
             preg_match('/' . $poses->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setPoses($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
 
         foreach (SensibilityEnum::cases() as $sensibility) {
-            preg_match('/' . $sensibility->value . '/', $item->getName(), $matches);
+            preg_match('/' . $sensibility->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
                 $item->setSensibility($matches[0]);
+                $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
-
+        $item->setReference(StringHelper::formatProductReference($itemReference));
         return $item;
+    }
+
+    /**
+     * @return void
+     * @param  Collection $data
+     */
+    private function addToMergedData(Collection $data): void
+    {
+        foreach ($data as $page) {
+            foreach ($page as $item) {
+                $this->splitReferences($item);
+                $this->mergedData->add($item);
+            }
+        }
+    }
+
+   /**
+    * @return Collection|null
+    */
+    public function getMergedData(): ?Collection
+    {
+        return $this->mergedData;
     }
 }

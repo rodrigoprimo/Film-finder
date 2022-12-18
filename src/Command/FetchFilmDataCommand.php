@@ -11,11 +11,9 @@ use App\Repository\SellerRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -55,17 +53,18 @@ class FetchFilmDataCommand extends Command
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
-    {
+    {  
         $io = new SymfonyStyle($input, $output);
 
-        $seller = $this->sellerRepository->findOneBy(['name' => 'Nation Photo']);
-
-        $nationPhotoData = $this->scraperService->nationPhotoScraper();
+        $this->scraperService->nationPhotoScraper();
+        $this->scraperService->laboArgentiqueScraper();
+        $data = $this->scraperService->getMergedData();
         $progressBar = new ProgressBar($output);
-        $progressBar->setMaxSteps(count($nationPhotoData));
+        $progressBar->setMaxSteps(count($data));
         $progressBar->start();
 
-        foreach ($nationPhotoData as $item) {
+        foreach ($data as $item) {
+            $seller = $this->sellerRepository->findOneBy(['name' => $item->getSeller()]);
             $registeredProduct = $this->productRepository->findOneBy(['name' => $item->getName()]);
 
             if (!$registeredProduct) {
@@ -74,7 +73,8 @@ class FetchFilmDataCommand extends Command
                     $item->getName(),
                     $item->getFormat(),
                     $item->getPoses(),
-                    $item->getSensibility()
+                    $item->getSensibility(),
+                    $item->getReference()
                 );
 
                 $product->setCreatedAt(new DateTimeImmutable());
@@ -113,11 +113,9 @@ class FetchFilmDataCommand extends Command
             $progressBar->advance();
         }
         $this->em->flush();
-
         $progressBar->finish();
         $io->writeln(' - Completed !');
         $io->success('Data fetched successfully !');
-
         return Command::SUCCESS;
     }
 }

@@ -16,11 +16,13 @@ enum SensibilityEnum: string
     case ISO_160 = '160';
     case ISO_200 = '200';
     case ISO_400 = '400';
+    case ISO_500 = '500';
     case ISO_640 = '640';
     case ISO_800 = '800';
     case ISO_1000 = '1000';
     case ISO_1600 = '1600';
     case ISO_2000 = '2000';
+    case ISO_3200 = '3200';
 
     /**
      * @return array<string>

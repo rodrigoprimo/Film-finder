@@ -34,7 +34,8 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface
                 $randomProductName,
                 $randomFormat,
                 $randomPoses,
-                $randomSensibility
+                $randomSensibility,
+                'ref_' . $i    
             );
 
             $product->setCreatedAt(new DateTimeImmutable());
