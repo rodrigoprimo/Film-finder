@@ -45,6 +45,6 @@ class StringHelper
             '1 FILM',
             'EXP'
         );
-        return str_replace($target, '', $string);
+        return str_replace($target, '', trim($string));
     }
 }

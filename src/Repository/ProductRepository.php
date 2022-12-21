@@ -56,11 +56,11 @@ class ProductRepository extends ServiceEntityRepository
             $query->andWhere("p.name LIKE '%$dto->q%'");
         }
 
-          if ($dto->isAvailable !== null) {
+        if ($dto->isAvailable !== null) {
             $query->andWhere("pr.isAvailable = '$dto->isAvailable'");
         }
 
-        if (!empty($dto->sensibility)) {    
+        if (!empty($dto->sensibility)) {
             $query->andWhere("p.sensibility = '$dto->sensibility'");
         }
 
@@ -72,8 +72,20 @@ class ProductRepository extends ServiceEntityRepository
             $query->andwhere("p.brand = '$dto->brand'");
         }
 
+        if (!empty($dto->reference)) {
+            $reference = trim($dto->reference);
+            $query->andwhere("p.reference = :reference");
+            $query->setParameter('reference', $reference);
+        }
 
-        $query->orderBy("p.$dto->sort", $dto->direction);
+        if (!empty($dto->poses)) {
+            $query->andwhere("p.poses = '$dto->poses'");
+        }
+
+        if (!empty($dto->sort)) {
+            $query->orderBy("p.$dto->sort", $dto->direction);
+        }
+
 
         return new ArrayCollection($query->getQuery()->getResult());
     }

@@ -38,7 +38,7 @@ class Product
     #[ORM\Column(length: 255, nullable:true)]
     private ?string $brand = null;
 
-    #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products')]
+    #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products', fetch:'EAGER')]
     private Collection $seller;
 
     #[ORM\Column]

@@ -79,10 +79,10 @@ class ScraperService
         return $data;
     }
 
-/**
- * @return array <mixed>
- * @param  integer $page
- */
+    /**
+     * @return array <mixed>
+     * @param  integer $page
+     */
     private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
@@ -110,10 +110,10 @@ class ScraperService
         return $data;
     }
 
-   /**
-    * @return array <mixed>
-    * @param  integer $page
-    */
+    /**
+     * @return array <mixed>
+     * @param  integer $page
+     */
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
         $client = new Client();
@@ -194,9 +194,9 @@ class ScraperService
         }
     }
 
-   /**
-    * @return Collection|null
-    */
+    /**
+     * @return Collection|null
+     */
     public function getMergedData(): ?Collection
     {
         return $this->mergedData;

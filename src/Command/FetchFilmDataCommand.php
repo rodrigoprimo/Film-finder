@@ -8,6 +8,7 @@ use App\Repository\PriceRepository;
 use App\Service\ScraperService;
 use App\Repository\ProductRepository;
 use App\Repository\SellerRepository;
+use App\Service\ProductService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
@@ -23,22 +24,47 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class FetchFilmDataCommand extends Command
 {
+    /**
+     * @var ProductRepository
+     */
     private ProductRepository $productRepository;
 
+    /**
+     * @var SellerRepository
+     */
     private SellerRepository $sellerRepository;
 
+    /**
+     * @var PriceRepository
+     */
     private PriceRepository $priceRepository;
 
+    /**
+     * @var EntityManagerInterface
+     */
     private EntityManagerInterface $em;
 
+    /**
+     * @var ScraperService
+     */
     private ScraperService $scraperService;
 
+    private ProductService $productService;
+
+    /**
+     * @param  SellerRepository       $sellerRepository
+     * @param  ProductRepository      $productRepository
+     * @param  PriceRepository        $priceRepository
+     * @param  EntityManagerInterface $em
+     * @param  ScraperService         $scraperService
+     */
     public function __construct(
         SellerRepository $sellerRepository,
         ProductRepository $productRepository,
         PriceRepository $priceRepository,
         EntityManagerInterface $em,
-        ScraperService $scraperService
+        ScraperService $scraperService,
+        ProductService $productService
     ) {
         parent::__construct();
         $this->sellerRepository = $sellerRepository;
@@ -46,19 +72,27 @@ class FetchFilmDataCommand extends Command
         $this->priceRepository = $priceRepository;
         $this->em = $em;
         $this->scraperService = $scraperService;
+        $this->productService = $productService;
     }
 
     protected function configure(): void
     {
     }
 
+    /**
+     * @return integer
+     * @param  InputInterface  $input
+     * @param  OutputInterface $output
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
-    {  
+    {
         $io = new SymfonyStyle($input, $output);
 
         $this->scraperService->nationPhotoScraper();
         $this->scraperService->laboArgentiqueScraper();
         $data = $this->scraperService->getMergedData();
+        $test = $this->productService->findDuplicateReference($data);
+        $this->productService->mergeDuplicateReference($test);
         $progressBar = new ProgressBar($output);
         $progressBar->setMaxSteps(count($data));
         $progressBar->start();

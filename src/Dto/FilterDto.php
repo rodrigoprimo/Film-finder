@@ -10,9 +10,9 @@ class FilterDto
     public ?string $q = null;
 
     /**
-     * @var string|null
+     * @var bool|null
      */
-    public ?string $isAvailable = null;
+    public ?bool $isAvailable = null;
 
     /**
      * @var string|null
@@ -43,5 +43,15 @@ class FilterDto
      * @var string|null
      */
     public ?string $direction;
+
+    /**
+     * @var string|null
+     */
+    public ?string $poses;
+
+    /**
+     * @var string|null
+     */
+    public ?string $reference;
 
 }
