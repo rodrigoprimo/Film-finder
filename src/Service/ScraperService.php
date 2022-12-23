@@ -45,9 +45,9 @@ class ScraperService
 
 
     /**
-     * @return ArrayCollection
+     * @return Collection
      */
-    public function getNationPhotoData(): ArrayCollection
+    public function getNationPhotoData(): Collection
     {
 
         $pageCount = 1;
@@ -61,9 +61,9 @@ class ScraperService
     }
 
     /**
-     * @return ArrayCollection
+     * @return Collection
      */
-    public function getLaboArgentiqueData(): ArrayCollection
+    public function getLaboArgentiqueData(): Collection
     {
         $pageCount = 1;
         $data = new ArrayCollection();
@@ -77,7 +77,7 @@ class ScraperService
 
     /**
      * @param  integer $page
-     * @return array
+     * @return ProductDto[]
      */
     private function nationPhotoFetchPage(int $page = 1): array
     {
@@ -108,7 +108,7 @@ class ScraperService
 
     /**
      * @param  integer $page
-     * @return array
+     * @return ProductDto[]
      */
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
@@ -187,6 +187,7 @@ class ScraperService
     /**
      * @param  Collection $data
      * @return void
+     * @phpstan-ignore-next-line
      */
     private function addToMergedData(Collection $data): void
     {

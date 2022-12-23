@@ -3,11 +3,9 @@
 namespace App\Service;
 
 use App\Entity\Price;
-use App\Dto\FilterDto;
 use DateTimeImmutable;
 use App\Dto\ProductDto;
 use App\Entity\Product;
-use Doctrine\ORM\EntityManager;
 use App\Repository\PriceRepository;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,16 +13,9 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
 use App\Contract\Manager\ProductManagerInterface;
 use App\Repository\SellerRepository;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
 class ProductService
 {
-
-    /**
-     * @var DenormalizerInterface
-     */
-    private DenormalizerInterface $denormalizer;
-
     /**
      * @var ProductManagerInterface
      */
@@ -51,7 +42,6 @@ class ProductService
     private EntityManagerInterface $entityManager;
 
     /**
-     * @param  DenormalizerInterface   $denormalizer
      * @param  ProductManagerInterface $productManager
      * @param  ProductRepository       $productRepository
      * @param  PriceRepository         $priceRepository
@@ -59,14 +49,12 @@ class ProductService
      * @param  EntityManagerInterface  $entityManager
      */
     public function __construct(
-        DenormalizerInterface $denormalizer,
         ProductManagerInterface $productManager,
         ProductRepository $productRepository,
         PriceRepository $priceRepository,
         SellerRepository $sellerRepository,
         EntityManagerInterface $entityManager
     ) {
-        $this->denormalizer = $denormalizer;
         $this->productManager = $productManager;
         $this->productRepository = $productRepository;
         $this->priceRepository = $priceRepository;
@@ -75,7 +63,11 @@ class ProductService
     }
 
 
-    public function findDuplicateReference(Collection $data)
+    /**
+     * @param  Collection $data
+     * @return Collection
+     */
+    public function findDuplicateReference(Collection $data): Collection
     {
         $duplicates = new ArrayCollection();
         foreach ($data as $item) {
