@@ -16,7 +16,6 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ScraperService
 {
-
     /**
      * @var Collection|null
      */
@@ -113,7 +112,7 @@ class ScraperService
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
         $client = new Client();
-        $crawler = $client->request('GET', 'https://labo-argentique.com/10-pellicule-photo' . '?page=' . $page);
+        $crawler = $client->request('GET', $this->parameters->get('labo_argentique_url') . '?page=' . $page);
         $data = $crawler->filter('.product-miniature')->each(
             function ($node) {
                 $productName =  $node->filter('.product-title')->text();
@@ -152,7 +151,7 @@ class ScraperService
         foreach (BrandEnum::cases() as $brand) {
             preg_match('/' . $brand->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setBrand($matches[0]);
+                $item->setBrand(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
@@ -160,7 +159,7 @@ class ScraperService
         foreach (FormatEnum::cases() as $format) {
             preg_match('/' . $format->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setFormat($matches[0]);
+                $item->setFormat(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
@@ -168,7 +167,7 @@ class ScraperService
         foreach (PosesEnum::cases() as $poses) {
             preg_match('/' . $poses->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setPoses($matches[0]);
+                $item->setPoses(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
@@ -176,7 +175,7 @@ class ScraperService
         foreach (SensibilityEnum::cases() as $sensibility) {
             preg_match('/' . $sensibility->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setSensibility($matches[0]);
+                $item->setSensibility(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }

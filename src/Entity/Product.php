@@ -38,7 +38,7 @@ class Product
     #[ORM\Column(length: 255, nullable:true)]
     private ?string $brand = null;
 
-    #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products', fetch:'EAGER')]
+    #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products')]
     private Collection $seller;
 
     #[ORM\Column]
@@ -47,7 +47,7 @@ class Product
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, fetch:'EAGER')]
+    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class)]
     private Collection $prices;
   
 

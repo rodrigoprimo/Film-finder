@@ -2,10 +2,13 @@
 
 namespace App\Command;
 
-use App\Service\ScraperService;
 use App\Service\ProductService;
+use App\Service\ScraperService;
+use App\Repository\SellerRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -14,7 +17,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
     name: 'fetch:filmdata',
-    description: 'Fetch all film data in database',
+    description: 'Fetch film data in database',
 )]
 class FetchFilmDataCommand extends Command
 {
@@ -51,6 +54,7 @@ class FetchFilmDataCommand extends Command
 
     protected function configure(): void
     {
+        $this->addOption('source', 's', InputOption::VALUE_REQUIRED, 'Source to fetch data from', 'all');
     }
 
     /**
@@ -61,33 +65,48 @@ class FetchFilmDataCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        $selectedSource = $input->getOption('source');
 
-        $dataNation = $this->scraperService->getNationPhotoData();
-        $dataLabo = $this->scraperService->getLaboArgentiqueData();
+        /*  @phpstan-ignore-next-line */
+        $sourceLabel = match ($selectedSource) {
+            'nationphoto' => 'Nation Photo',
+            'laboargentique' => 'Labo Argentique',
+            'all' => 'all sources'
+        };
+
+        $io->writeln('Fetching data from ' . $sourceLabel . ' ...');
         $progressBar = new ProgressBar($output);
-        // $progressBar->setMaxSteps(count($data));
-        $progressBar->start();
 
-        //if ($dataNation) {
-            $this->productService->mergeAndRemoveDuplicateReferences($dataNation);
-            foreach ($dataNation as $item) {
-                $this->productService->createOrUpdate($item);
-                $progressBar->advance();
-            }
-            $this->em->flush();
-       // }
+        if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
+            $data = $this->scraperService->getNationPhotoData();
+            $this->addFromSource($data, $progressBar);
+        }
 
-       // if ($dataLabo) {
-            $this->productService->mergeAndRemoveDuplicateReferences($dataLabo);
-            foreach ($dataLabo as $item) {
-                $this->productService->createOrUpdate($item);
-                $progressBar->advance();
-            }
-            $this->em->flush();
-        //}
+        if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
+            $data = $this->scraperService->getLaboArgentiqueData();
+            $this->addFromSource($data, $progressBar);
+        }
+
         $progressBar->finish();
         $io->writeln(' - Completed !');
         $io->success('Data fetched successfully !');
         return Command::SUCCESS;
+    }
+
+    /**
+     * @param  Collection  $data
+     * @param  ProgressBar $progressBar
+     * @return void
+     */
+    private function addFromSource(Collection $data, ProgressBar $progressBar): void
+    {
+        $this->productService->mergeAndRemoveDuplicateReferences($data);
+        $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
+        $progressBar->start();
+        foreach ($data as $item) {
+            $this->productService->createOrUpdate($item);
+            $progressBar->advance();
+        }
+        $this->em->flush();
     }
 }

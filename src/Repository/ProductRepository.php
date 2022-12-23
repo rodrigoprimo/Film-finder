@@ -101,16 +101,16 @@ class ProductRepository extends ServiceEntityRepository
     {
         $query = $this->createQueryBuilder('p')
             ->leftjoin('p.seller', 's')
-            ->andWhere('p.reference LIKE :reference')
-            ->setParameter('reference', trim($dto->getReference()))
+            ->andWhere('p.reference = :reference')
+            ->setParameter('reference', $dto->getReference())
             ->andWhere('p.brand = :brand')
-            ->setParameter('brand', trim($dto->getBrand()))
+            ->setParameter('brand', $dto->getBrand())
             ->andWhere('p.format = :format')
-            ->setParameter('format', trim($dto->getFormat()))
+            ->setParameter('format', $dto->getFormat())
             ->andWhere('p.poses = :poses')
-            ->setParameter('poses', trim($dto->getPoses()))
+            ->setParameter('poses', $dto->getPoses())
             ->andWhere('p.sensibility = :sensibility')
-            ->setParameter('sensibility', trim($dto->getSensibility()))
+            ->setParameter('sensibility', $dto->getSensibility())
             ->andWhere('s.name != :seller')
             ->setParameter('seller', $dto->getSeller());
         return new ArrayCollection($query->getQuery()->getResult());

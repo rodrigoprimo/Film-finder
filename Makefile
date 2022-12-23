@@ -4,6 +4,13 @@ import-db: ## Create a fresh database and fetch data
 	bin/console d:m:m -n
 	bin/console d:f:l --group=seller -n
 	bin/console fetch:filmdata
+
+empty-db: ## Empty the database
+	bin/console d:d:d -f 
+	bin/console d:d:c 
+	bin/console d:m:m -n
+	bin/console d:f:l --group=seller -n
+	
 seller-fixtures: ## Load seller fixtures
 	bin/console d:f:l --group=seller -n
 phpstan: ## Run phpstan

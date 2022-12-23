@@ -5,6 +5,7 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     nation_photo_url: 'https://www.nationphoto.com/fr/132-films-135'
+    labo_argentique_url: 'https://labo-argentique.com/10-pellicule-photo'
 
 services:
     # default configuration for services in *this* file
