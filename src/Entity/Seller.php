@@ -118,6 +118,12 @@ class Seller
             }
         }
 
-        return $this;
+        return
+        $this;
+    }
+
+    public function __toString()
+    {
+        return $this->name;
     }
 }

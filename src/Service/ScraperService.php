@@ -16,7 +16,6 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ScraperService
 {
-
     /**
      * @var Collection|null
      */
@@ -45,9 +44,9 @@ class ScraperService
 
 
     /**
-     * @return ArrayCollection
+     * @return Collection
      */
-    public function nationPhotoScraper(): ArrayCollection
+    public function getNationPhotoData(): Collection
     {
 
         $pageCount = 1;
@@ -57,15 +56,13 @@ class ScraperService
             $data->add($this->nationPhotoFetchPage($pageCount));
             $pageCount++;
         }
-
-        $this->addToMergedData($data);
-        return $data;
+        return $this->mergeData($data);
     }
 
     /**
-     * @return ArrayCollection
+     * @return Collection
      */
-    public function laboArgentiqueScraper(): ArrayCollection
+    public function getLaboArgentiqueData(): Collection
     {
         $pageCount = 1;
         $data = new ArrayCollection();
@@ -74,15 +71,13 @@ class ScraperService
             $data->add($this->laboArgentiqueFetchPage($pageCount));
             $pageCount++;
         }
-
-        $this->addToMergedData($data);
-        return $data;
+        return $this->mergeData($data);
     }
 
-/**
- * @return array <mixed>
- * @param  integer $page
- */
+    /**
+     * @param  integer $page
+     * @return ProductDto[]
+     */
     private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
@@ -110,14 +105,14 @@ class ScraperService
         return $data;
     }
 
-   /**
-    * @return array <mixed>
-    * @param  integer $page
-    */
+    /**
+     * @param  integer $page
+     * @return ProductDto[]
+     */
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
         $client = new Client();
-        $crawler = $client->request('GET', 'https://labo-argentique.com/10-pellicule-photo' . '?page=' . $page);
+        $crawler = $client->request('GET', $this->parameters->get('labo_argentique_url') . '?page=' . $page);
         $data = $crawler->filter('.product-miniature')->each(
             function ($node) {
                 $productName =  $node->filter('.product-title')->text();
@@ -139,8 +134,16 @@ class ScraperService
     }
 
     /**
-     * @return ProductDto
+     * @return Collection|null
+     */
+    public function getMergedData(): ?Collection
+    {
+        return $this->mergedData;
+    }
+
+    /**
      * @param  ProductDto $item
+     * @return ProductDto
      */
     private function splitReferences(ProductDto $item): ProductDto
     {
@@ -148,7 +151,7 @@ class ScraperService
         foreach (BrandEnum::cases() as $brand) {
             preg_match('/' . $brand->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setBrand($matches[0]);
+                $item->setBrand(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
@@ -156,7 +159,7 @@ class ScraperService
         foreach (FormatEnum::cases() as $format) {
             preg_match('/' . $format->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setFormat($matches[0]);
+                $item->setFormat(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
@@ -164,7 +167,7 @@ class ScraperService
         foreach (PosesEnum::cases() as $poses) {
             preg_match('/' . $poses->value . '/', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setPoses($matches[0]);
+                $item->setPoses(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
@@ -172,7 +175,7 @@ class ScraperService
         foreach (SensibilityEnum::cases() as $sensibility) {
             preg_match('/' . $sensibility->value . ' /', $item->getName(), $matches);
             if (!empty($matches)) {
-                $item->setSensibility($matches[0]);
+                $item->setSensibility(trim($matches[0]));
                 $itemReference = str_replace($matches[0], '', $itemReference);
             }
         }
@@ -181,8 +184,9 @@ class ScraperService
     }
 
     /**
-     * @return void
      * @param  Collection $data
+     * @return void
+     * @phpstan-ignore-next-line
      */
     private function addToMergedData(Collection $data): void
     {
@@ -194,11 +198,19 @@ class ScraperService
         }
     }
 
-   /**
-    * @return Collection|null
-    */
-    public function getMergedData(): ?Collection
+    /**
+     * @param  Collection $data
+     * @return Collection
+     */
+    private function mergeData(Collection $data): Collection
     {
-        return $this->mergedData;
+        $mergedData = new ArrayCollection();
+        foreach ($data as $page) {
+            foreach ($page as $item) {
+                $this->splitReferences($item);
+                $mergedData->add($item);
+            }
+        }
+        return $mergedData;
     }
 }

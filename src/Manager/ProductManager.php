@@ -3,41 +3,57 @@
 namespace App\Manager;
 
 use App\Dto\FilterDto;
-use App\Repository\ProductRepository;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\Dto\ProductDto;
 use App\Entity\Product;
+use App\Repository\ProductRepository;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
+use App\Contract\Manager\ProductManagerInterface;
 
-class ProductManager
+class ProductManager implements ProductManagerInterface
 {
-
+    /**
+     * @var ProductRepository
+     */
     private ProductRepository $productRepository;
 
+    /**
+     * @param  ProductRepository $productRepository
+     */
     public function __construct(ProductRepository $productRepository)
     {
         $this->productRepository = $productRepository;
     }
 
-   /**
-    * @return array <Product>
-    */
+    /**
+     * {@inheritDoc}
+     */
     public function findAllProducts(): array
     {
         return $this->productRepository->findAll();
     }
 
     /**
-     * @param  int  $id
-     * @return Product
+     * {@inheritDoc}
      */
-    public function findOneById(int $id): Product {
+    public function findOneById(int $id): Product
+    {
         return $this->productRepository->findOneById($id);
     }
 
     /**
-     * @param  FilterDto $dto
-     * @return ArrayCollection
+     * {@inheritDoc}
      */
-    public function findWithFilters(FilterDto $dto): ArrayCollection{
+    public function findWithFilters(FilterDto $dto): Collection
+    {
         return $this->productRepository->findWithFilters($dto);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function findByReference(ProductDto $dto): ?Collection
+    {
+        return $this->productRepository->findByReference($dto);
     }
 }

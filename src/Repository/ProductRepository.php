@@ -3,10 +3,13 @@
 namespace App\Repository;
 
 use App\Dto\FilterDto;
+use App\Dto\ProductDto;
 use App\Entity\Product;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use PhpParser\ErrorHandler\Collecting;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -43,9 +46,9 @@ class ProductRepository extends ServiceEntityRepository
 
     /**
      * @param  FilterDto $dto
-     * @return ArrayCollection
+     * @return Collection
      */
-    public function findWithFilters(FilterDto $dto): ArrayCollection
+    public function findWithFilters(FilterDto $dto): Collection
     {
         $query = $this->createQueryBuilder('p')
             ->select('p', 's', 'pr')
@@ -56,11 +59,11 @@ class ProductRepository extends ServiceEntityRepository
             $query->andWhere("p.name LIKE '%$dto->q%'");
         }
 
-          if ($dto->isAvailable !== null) {
+        if ($dto->isAvailable !== null) {
             $query->andWhere("pr.isAvailable = '$dto->isAvailable'");
         }
 
-        if (!empty($dto->sensibility)) {    
+        if (!empty($dto->sensibility)) {
             $query->andWhere("p.sensibility = '$dto->sensibility'");
         }
 
@@ -72,14 +75,49 @@ class ProductRepository extends ServiceEntityRepository
             $query->andwhere("p.brand = '$dto->brand'");
         }
 
+        if (!empty($dto->reference)) {
+            $reference = trim($dto->reference);
+            $query->andwhere("p.reference = :reference");
+            $query->setParameter('reference', $reference);
+        }
 
-        $query->orderBy("p.$dto->sort", $dto->direction);
+        if (!empty($dto->poses)) {
+            $query->andwhere("p.poses = '$dto->poses'");
+        }
+
+        if (!empty($dto->sort)) {
+            $query->orderBy("p.$dto->sort", $dto->direction);
+        }
+
 
         return new ArrayCollection($query->getQuery()->getResult());
     }
 
+    /**
+     * @param  ProductDto      $dto
+     * @return Collection|null
+     */
+    public function findByReference(ProductDto $dto): ?Collection
+    {
+        $query = $this->createQueryBuilder('p')
+            ->leftjoin('p.seller', 's')
+            ->andWhere('p.reference = :reference')
+            ->setParameter('reference', $dto->getReference())
+            ->andWhere('p.brand = :brand')
+            ->setParameter('brand', $dto->getBrand())
+            ->andWhere('p.format = :format')
+            ->setParameter('format', $dto->getFormat())
+            ->andWhere('p.poses = :poses')
+            ->setParameter('poses', $dto->getPoses())
+            ->andWhere('p.sensibility = :sensibility')
+            ->setParameter('sensibility', $dto->getSensibility())
+            ->andWhere('s.name != :seller')
+            ->setParameter('seller', $dto->getSeller());
+        return new ArrayCollection($query->getQuery()->getResult());
+    }
+
     //    /**
-    //     * @return Product[] Returns an array of Product objects
+    //     * @return dto[] Returns an array of Product objects
     //     */
     //    public function findByExampleField($value): array
     //    {

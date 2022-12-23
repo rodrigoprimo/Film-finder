@@ -2,15 +2,13 @@
 
 namespace App\Command;
 
-use App\Entity\Price;
-use App\Entity\Product;
-use App\Repository\PriceRepository;
+use App\Service\ProductService;
 use App\Service\ScraperService;
-use App\Repository\ProductRepository;
 use App\Repository\SellerRepository;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -19,103 +17,96 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
     name: 'fetch:filmdata',
-    description: 'Fetch all film data in database',
+    description: 'Fetch film data in database',
 )]
 class FetchFilmDataCommand extends Command
 {
-    private ProductRepository $productRepository;
-
-    private SellerRepository $sellerRepository;
-
-    private PriceRepository $priceRepository;
-
+    /**
+     * @var EntityManagerInterface
+     */
     private EntityManagerInterface $em;
 
+    /**
+     * @var ScraperService
+     */
     private ScraperService $scraperService;
 
+    /**
+     * @var ProductService
+     */
+    private ProductService $productService;
+
+    /**
+     * @param  EntityManagerInterface $em
+     * @param  ScraperService         $scraperService
+     * @param  ProductService         $productService
+     */
     public function __construct(
-        SellerRepository $sellerRepository,
-        ProductRepository $productRepository,
-        PriceRepository $priceRepository,
         EntityManagerInterface $em,
-        ScraperService $scraperService
+        ScraperService $scraperService,
+        ProductService $productService
     ) {
         parent::__construct();
-        $this->sellerRepository = $sellerRepository;
-        $this->productRepository = $productRepository;
-        $this->priceRepository = $priceRepository;
         $this->em = $em;
         $this->scraperService = $scraperService;
+        $this->productService = $productService;
     }
 
     protected function configure(): void
     {
+        $this->addOption('source', 's', InputOption::VALUE_REQUIRED, 'Source to fetch data from', 'all');
     }
 
+    /**
+     * @return integer
+     * @param  InputInterface  $input
+     * @param  OutputInterface $output
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
-    {  
+    {
         $io = new SymfonyStyle($input, $output);
+        $selectedSource = $input->getOption('source');
 
-        $this->scraperService->nationPhotoScraper();
-        $this->scraperService->laboArgentiqueScraper();
-        $data = $this->scraperService->getMergedData();
+        /*  @phpstan-ignore-next-line */
+        $sourceLabel = match ($selectedSource) {
+            'nationphoto' => 'Nation Photo',
+            'laboargentique' => 'Labo Argentique',
+            'all' => 'all sources'
+        };
+
+        $io->writeln('Fetching data from ' . $sourceLabel . ' ...');
         $progressBar = new ProgressBar($output);
-        $progressBar->setMaxSteps(count($data));
-        $progressBar->start();
 
-        foreach ($data as $item) {
-            $seller = $this->sellerRepository->findOneBy(['name' => $item->getSeller()]);
-            $registeredProduct = $this->productRepository->findOneBy(['name' => $item->getName()]);
-
-            if (!$registeredProduct) {
-                $product = new Product(
-                    $item->getBrand(),
-                    $item->getName(),
-                    $item->getFormat(),
-                    $item->getPoses(),
-                    $item->getSensibility(),
-                    $item->getReference()
-                );
-
-                $product->setCreatedAt(new DateTimeImmutable());
-                $product->addSeller($seller);
-
-                $price = new Price(
-                    $item->getPrice(),
-                    'EUR',
-                    $product,
-                    $seller,
-                    $item->getIsAvailable(),
-                    $item->getProductUrl(),
-                );
-
-                $this->em->persist($product);
-                $this->em->persist($price);
-            } else {
-
-                $registeredPrice = $this->priceRepository->findOneBy([
-                    'seller' => $seller,
-                    'product' => $registeredProduct
-                ]);
-
-                $registeredPrice->setPreviousPrice($registeredPrice->getCurrentPrice())
-                    ->setCurrentPrice($item->getPrice())
-                    ->setIsAvailable($item->getIsAvailable());
-
-                $registeredProduct->setUpdatedAt(new DateTimeImmutable());
-
-                $this->em->persist($registeredProduct);
-                $this->em->persist($registeredPrice);
-            }
-
-
-
-            $progressBar->advance();
+        if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
+            $data = $this->scraperService->getNationPhotoData();
+            $this->addFromSource($data, $progressBar);
         }
-        $this->em->flush();
+
+        if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
+            $data = $this->scraperService->getLaboArgentiqueData();
+            $this->addFromSource($data, $progressBar);
+        }
+
         $progressBar->finish();
         $io->writeln(' - Completed !');
         $io->success('Data fetched successfully !');
         return Command::SUCCESS;
+    }
+
+    /**
+     * @param  Collection  $data
+     * @param  ProgressBar $progressBar
+     * @return void
+     */
+    private function addFromSource(Collection $data, ProgressBar $progressBar): void
+    {
+        $this->productService->mergeAndRemoveDuplicateReferences($data);
+        $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
+        $progressBar->start();
+        foreach ($data as $item) {
+            $this->productService->createOrUpdate($item);
+            $progressBar->advance();
+        }
+        $this->em->flush();
     }
 }
