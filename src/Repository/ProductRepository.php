@@ -3,10 +3,13 @@
 namespace App\Repository;
 
 use App\Dto\FilterDto;
+use App\Dto\ProductDto;
 use App\Entity\Product;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use PhpParser\ErrorHandler\Collecting;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -43,9 +46,9 @@ class ProductRepository extends ServiceEntityRepository
 
     /**
      * @param  FilterDto $dto
-     * @return ArrayCollection
+     * @return Collection
      */
-    public function findWithFilters(FilterDto $dto): ArrayCollection
+    public function findWithFilters(FilterDto $dto): Collection
     {
         $query = $this->createQueryBuilder('p')
             ->select('p', 's', 'pr')
@@ -90,8 +93,31 @@ class ProductRepository extends ServiceEntityRepository
         return new ArrayCollection($query->getQuery()->getResult());
     }
 
+    /**
+     * @param  ProductDto      $dto
+     * @return Collection|null
+     */
+    public function findByReference(ProductDto $dto): ?Collection
+    {
+        $query = $this->createQueryBuilder('p')
+            ->leftjoin('p.seller', 's')
+            ->andWhere('p.reference LIKE :reference')
+            ->setParameter('reference', trim($dto->getReference()))
+            ->andWhere('p.brand = :brand')
+            ->setParameter('brand', trim($dto->getBrand()))
+            ->andWhere('p.format = :format')
+            ->setParameter('format', trim($dto->getFormat()))
+            ->andWhere('p.poses = :poses')
+            ->setParameter('poses', trim($dto->getPoses()))
+            ->andWhere('p.sensibility = :sensibility')
+            ->setParameter('sensibility', trim($dto->getSensibility()))
+            ->andWhere('s.name != :seller')
+            ->setParameter('seller', $dto->getSeller());
+        return new ArrayCollection($query->getQuery()->getResult());
+    }
+
     //    /**
-    //     * @return Product[] Returns an array of Product objects
+    //     * @return dto[] Returns an array of Product objects
     //     */
     //    public function findByExampleField($value): array
     //    {

@@ -52,17 +52,17 @@ class Product
   
 
     public function __construct(
-        ?string $brand,
         string $name,
-        ?string $format,
-        ?string $poses,
-        ?string $sensibility,
-        ?string $reference
+        ?string $brand = null,
+        ?string $format = null,
+        ?string $poses = null,
+        ?string $sensibility = null,
+        ?string $reference = null
         )
     {
+        $this->name = $name;
         $this->brand = $brand;
         $this->seller = new ArrayCollection();
-        $this->name = $name;
         $this->prices = new ArrayCollection();
         $this->updatedAt = new DateTimeImmutable();
         $this->format = $format;
