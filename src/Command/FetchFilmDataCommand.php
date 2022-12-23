@@ -88,65 +88,29 @@ class FetchFilmDataCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $this->scraperService->nationPhotoScraper();
-        $this->scraperService->laboArgentiqueScraper();
-        $data = $this->scraperService->getMergedData();
-        $test = $this->productService->findDuplicateReference($data);
-        $this->productService->mergeDuplicateReference($test);
+        $dataNation = $this->scraperService->getNationPhotoData();
+        $dataLabo = $this->scraperService->getLaboArgentiqueData();
         $progressBar = new ProgressBar($output);
-        $progressBar->setMaxSteps(count($data));
+        // $progressBar->setMaxSteps(count($data));
         $progressBar->start();
 
-        foreach ($data as $item) {
-            $seller = $this->sellerRepository->findOneBy(['name' => $item->getSeller()]);
-            $registeredProduct = $this->productRepository->findOneBy(['name' => $item->getName()]);
-
-            if (!$registeredProduct) {
-                $product = new Product(
-                    $item->getBrand(),
-                    $item->getName(),
-                    $item->getFormat(),
-                    $item->getPoses(),
-                    $item->getSensibility(),
-                    $item->getReference()
-                );
-
-                $product->setCreatedAt(new DateTimeImmutable());
-                $product->addSeller($seller);
-
-                $price = new Price(
-                    $item->getPrice(),
-                    'EUR',
-                    $product,
-                    $seller,
-                    $item->getIsAvailable(),
-                    $item->getProductUrl(),
-                );
-
-                $this->em->persist($product);
-                $this->em->persist($price);
-            } else {
-
-                $registeredPrice = $this->priceRepository->findOneBy([
-                    'seller' => $seller,
-                    'product' => $registeredProduct
-                ]);
-
-                $registeredPrice->setPreviousPrice($registeredPrice->getCurrentPrice())
-                    ->setCurrentPrice($item->getPrice())
-                    ->setIsAvailable($item->getIsAvailable());
-
-                $registeredProduct->setUpdatedAt(new DateTimeImmutable());
-
-                $this->em->persist($registeredProduct);
-                $this->em->persist($registeredPrice);
+        if (isset($dataNation)) {
+            $this->productService->mergeAndRemoveDuplicateReferences($dataNation);
+            foreach ($dataNation as $item) {
+                $this->productService->createOrUpdate($item);
+                $progressBar->advance();
             }
-
-
-
-            $progressBar->advance();
+            $this->em->flush();
         }
-        $this->em->flush();
+
+        if (isset($dataLabo)) {
+            $this->productService->mergeAndRemoveDuplicateReferences($dataLabo);
+            foreach ($dataLabo as $item) {
+                $this->productService->createOrUpdate($item);
+                $progressBar->advance();
+            }
+            $this->em->flush();
+        }
         $progressBar->finish();
         $io->writeln(' - Completed !');
         $io->success('Data fetched successfully !');

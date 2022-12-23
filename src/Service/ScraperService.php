@@ -47,7 +47,7 @@ class ScraperService
     /**
      * @return ArrayCollection
      */
-    public function nationPhotoScraper(): ArrayCollection
+    public function getNationPhotoData(): ArrayCollection
     {
 
         $pageCount = 1;
@@ -57,15 +57,13 @@ class ScraperService
             $data->add($this->nationPhotoFetchPage($pageCount));
             $pageCount++;
         }
-
-        $this->addToMergedData($data);
-        return $data;
+        return $this->mergeData($data);
     }
 
     /**
      * @return ArrayCollection
      */
-    public function laboArgentiqueScraper(): ArrayCollection
+    public function getLaboArgentiqueData(): ArrayCollection
     {
         $pageCount = 1;
         $data = new ArrayCollection();
@@ -74,14 +72,12 @@ class ScraperService
             $data->add($this->laboArgentiqueFetchPage($pageCount));
             $pageCount++;
         }
-
-        $this->addToMergedData($data);
-        return $data;
+        return $this->mergeData($data);
     }
 
     /**
-     * @return array <mixed>
      * @param  integer $page
+     * @return array
      */
     private function nationPhotoFetchPage(int $page = 1): array
     {
@@ -111,8 +107,8 @@ class ScraperService
     }
 
     /**
-     * @return array <mixed>
      * @param  integer $page
+     * @return array
      */
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
@@ -139,8 +135,16 @@ class ScraperService
     }
 
     /**
-     * @return ProductDto
+     * @return Collection|null
+     */
+    public function getMergedData(): ?Collection
+    {
+        return $this->mergedData;
+    }
+
+    /**
      * @param  ProductDto $item
+     * @return ProductDto
      */
     private function splitReferences(ProductDto $item): ProductDto
     {
@@ -181,8 +185,8 @@ class ScraperService
     }
 
     /**
-     * @return void
      * @param  Collection $data
+     * @return void
      */
     private function addToMergedData(Collection $data): void
     {
@@ -195,10 +199,18 @@ class ScraperService
     }
 
     /**
-     * @return Collection|null
+     * @param  Collection $data
+     * @return Collection
      */
-    public function getMergedData(): ?Collection
+    private function mergeData(Collection $data): Collection
     {
-        return $this->mergedData;
+        $mergedData = new ArrayCollection();
+        foreach ($data as $page) {
+            foreach ($page as $item) {
+                $this->splitReferences($item);
+                $mergedData->add($item);
+            }
+        }
+        return $mergedData;
     }
 }
