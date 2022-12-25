@@ -3,7 +3,6 @@
 namespace App\DataFixtures;
 
 use Faker\Factory;
-use App\Entity\Seller;
 use DateTimeImmutable;
 use App\Entity\Product;
 use App\Enum\BrandEnum;
@@ -12,9 +11,8 @@ use App\Enum\FormatEnum;
 use App\Enum\SensibilityEnum;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 
-class ProductFixtures extends Fixture implements DependentFixtureInterface
+class ProductFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
@@ -35,31 +33,17 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface
                 $randomFormat,
                 $randomPoses,
                 $randomSensibility,
-                'ref_' . $i    
+                'ref_' . $i
             );
 
             $product->setCreatedAt(new DateTimeImmutable());
 
-            for($j = 0; $j < rand(1, 4); $j++ ){
-
-                /** @var Seller $seller */
-                $seller = $this->getReference(array_rand(SellerFixtures::SELLER_LIST));
-                $product->addSeller($seller);
-            }
-         
             $manager->persist($product);
 
-            $this->addReference('product_'. $i, $product);
+            $this->addReference('product_' . $i, $product);
         }
 
 
-        $manager->flush();
-    }
-
-    public function getDependencies()
-    {
-        return [
-            SellerFixtures::class
-        ];
+        // $manager->flush();
     }
 }
