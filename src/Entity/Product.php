@@ -38,9 +38,6 @@ class Product
     #[ORM\Column(length: 255, nullable:true)]
     private ?string $brand = null;
 
-    #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products')]
-    private Collection $seller;
-
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
@@ -62,7 +59,6 @@ class Product
     {
         $this->name = $name;
         $this->brand = $brand;
-        $this->seller = new ArrayCollection();
         $this->prices = new ArrayCollection();
         $this->updatedAt = new DateTimeImmutable();
         $this->format = $format;
@@ -161,30 +157,6 @@ class Product
         return $this;
     }
 
- 
-    /**
-     * @return Collection<int, Seller>
-     */
-    public function getSeller(): Collection
-    {
-        return $this->seller;
-    }
-
-    public function addSeller(Seller $seller): self
-    {
-        if (!$this->seller->contains($seller)) {
-            $this->seller->add($seller);
-        }
-
-        return $this;
-    }
-
-    public function removeSeller(Seller $seller): self
-    {
-        $this->seller->removeElement($seller);
-
-        return $this;
-    }
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {

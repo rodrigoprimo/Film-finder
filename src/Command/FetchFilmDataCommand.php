@@ -4,7 +4,6 @@ namespace App\Command;
 
 use App\Service\ProductService;
 use App\Service\ScraperService;
-use App\Repository\SellerRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Console\Command\Command;
@@ -78,12 +77,14 @@ class FetchFilmDataCommand extends Command
         $progressBar = new ProgressBar($output);
 
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-            $data = $this->scraperService->getNationPhotoData();
+            //$data = $this->scraperService->getNationPhotoData();
+             $data = $this->scraperService->getStaticData('Nation Photo');
             $this->addFromSource($data, $progressBar);
         }
 
         if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
-            $data = $this->scraperService->getLaboArgentiqueData();
+           // $data = $this->scraperService->getLaboArgentiqueData();
+            $data = $this->scraperService->getStaticData('Labo Argentique');
             $this->addFromSource($data, $progressBar);
         }
 

@@ -4,6 +4,8 @@ namespace App\DataFixtures;
 
 use Faker\Factory;
 use App\Entity\Price;
+use App\Entity\Seller;
+use App\Enum\SellerEnum;
 use App\Manager\ProductManager;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -26,17 +28,21 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
         $products = $this->productManager->findAllProducts();
 
         foreach ($products as $product) {
+            $sellers = array();
 
-            $sellers = $product->getSeller();
+            for ($i = 0; $i < rand(1, 4); $i++) {
+                /** @var Seller $seller */
+                $seller = $this->getReference((string) array_rand(SellerEnum::getAllChoices()));
+                $sellers[] = $seller;
+            }
 
             foreach ($sellers as $seller) {
-
                 $price = new Price(
                     rand(10, 5000) / 100,
                     'EUR',
                     $product,
                     $seller,
-                    (bool) rand(0,1),
+                    (bool) rand(0, 1),
                     $faker->url(),
                 );
 
@@ -46,7 +52,7 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
             }
         }
 
-         $manager->flush();
+        $manager->flush();
     }
 
     public function getDependencies()

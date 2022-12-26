@@ -10,7 +10,7 @@ class StringHelper
      * @param  string $name
      */
     public static function formatProductName(string $name): string
-    { 
+    {
         $formatted = self::removeDashes($name);
         return strtoupper($formatted);
     }
@@ -21,6 +21,7 @@ class StringHelper
      */
     public static function formatProductReference(string $reference): string
     {
+        
         return self::removeTarget($reference);
     }
 
@@ -33,10 +34,10 @@ class StringHelper
         return preg_replace('/ - |-(?=\d)/', ' ', $string);
     }
 
-   /**
-    * @return string
-    * @param  string $string
-    */
+    /**
+     * @return string
+     * @param  string $string
+     */
     private static function removeTarget(string $string): string
     {
         $target = array(
@@ -45,6 +46,7 @@ class StringHelper
             '1 FILM',
             'EXP'
         );
+
         return str_replace($target, '', trim($string));
     }
 }

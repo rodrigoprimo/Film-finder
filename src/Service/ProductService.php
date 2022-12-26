@@ -107,8 +107,9 @@ class ProductService
                 );
                 $mainReference->addPrice($price);
                 $this->entityManager->persist($price);
-                $data->removeElement($duplicateReference);
+                
             }          
+            $data->removeElement($duplicateReference);
         }
         $this->entityManager->flush();
     }
@@ -133,8 +134,6 @@ class ProductService
             );
 
             $product->setCreatedAt(new DateTimeImmutable());
-            $product->addSeller($seller);
-
             $price = new Price(
                 $item->getPrice(),
                 'EUR',

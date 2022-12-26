@@ -10,9 +10,9 @@ class ProductToDtoTransformer implements DataTransformerInterface
 {
     /**
      * @param  mixed      $value
-     * @return ProductDto
+     * @return ProductDto|null
      */
-    public function transform($value): ProductDto
+    public function transform($value): ?ProductDto
     {
         if (null === $value) {
             return null;
@@ -30,9 +30,9 @@ class ProductToDtoTransformer implements DataTransformerInterface
 
    /**
     * @param  mixed      $value
-    * @return RawProduct
+    * @return RawProduct|null
     */
-    public function reverseTransform($value): RawProduct
+    public function reverseTransform($value): ?RawProduct
     {
         if (null === $value) {
             return null;

@@ -28,8 +28,8 @@ class ProductFixtures extends Fixture
             $randomProductName = $randomBrand . ' ' . $randomSensibility . ' ' . $randomFormat . ' ' . $randomPoses .  ' - ' . $faker->lastName();
 
             $product = new Product(
-                $randomBrand,
                 $randomProductName,
+                $randomBrand,
                 $randomFormat,
                 $randomPoses,
                 $randomSensibility,
@@ -44,6 +44,6 @@ class ProductFixtures extends Fixture
         }
 
 
-        // $manager->flush();
+         $manager->flush();
     }
 }

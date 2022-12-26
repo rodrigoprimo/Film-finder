@@ -48,7 +48,7 @@ class RawProductFixtures extends Fixture implements FixtureGroupInterface
     }
 
     /**
-     * @return array
+     * @return mixed[] 
      */
     public static function getGroups(): array
     {
