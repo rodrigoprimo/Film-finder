@@ -7,10 +7,12 @@ use App\Dto\ProductDto;
 use App\Enum\BrandEnum;
 use App\Enum\PosesEnum;
 use App\Enum\FormatEnum;
-use App\Enum\SensibilityEnum;
 use App\Helper\StringHelper;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\Enum\SensibilityEnum;
+use App\Repository\RawProductRepository;
 use Doctrine\Common\Collections\Collection;
+use App\DataTransformer\ProductToDtoTransformer;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
@@ -32,14 +34,32 @@ class ScraperService
     private DenormalizerInterface $denormalizer;
 
     /**
-     * @param  ParameterBagInterface $parameters
-     * @param  DenormalizerInterface $denormalizer
+     * @var RawProductRepository
      */
-    public function __construct(ParameterBagInterface $parameters, DenormalizerInterface $denormalizer)
-    {
+    private RawProductRepository $rawProductRepository;
+
+    /**
+     * @var ProductToDtoTransformer
+     */
+    private ProductToDtoTransformer $productTransformer;
+
+    /**
+     * @param  ParameterBagInterface   $parameters
+     * @param  DenormalizerInterface   $denormalizer
+     * @param  RawProductRepository    $rawProductRepository
+     * @param  ProductToDtoTransformer $productTransformer
+     */
+    public function __construct(
+        ParameterBagInterface $parameters,
+        DenormalizerInterface $denormalizer,
+        RawProductRepository $rawProductRepository,
+        ProductToDtoTransformer $productTransformer
+    ) {
         $this->parameters = $parameters;
         $this->denormalizer = $denormalizer;
         $this->mergedData = new ArrayCollection();
+        $this->rawProductRepository = $rawProductRepository;
+        $this->productTransformer = $productTransformer;
     }
 
 
@@ -72,6 +92,22 @@ class ScraperService
             $pageCount++;
         }
         return $this->mergeData($data);
+    }
+
+    /**
+     * @param  string     $seller
+     * @return Collection
+     */
+    public function getStaticData(string $seller): Collection
+    {
+        $data = $this->rawProductRepository->findBySeller($seller);
+        $splittedData = new ArrayCollection();
+        foreach ($data as $item) {
+            $dto = $this->productTransformer->transform($item);
+            $splittedItem = $this->splitReferences($dto);
+            $splittedData->add($splittedItem);
+        }
+        return $splittedData;
     }
 
     /**

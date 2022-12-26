@@ -51,8 +51,7 @@ class ProductRepository extends ServiceEntityRepository
     public function findWithFilters(FilterDto $dto): Collection
     {
         $query = $this->createQueryBuilder('p')
-            ->select('p', 's', 'pr')
-            ->leftjoin('p.seller', 's')
+            ->select('p', 'pr')
             ->leftjoin('p.prices', 'pr');
 
         if (!empty($dto->q)) {
@@ -100,7 +99,8 @@ class ProductRepository extends ServiceEntityRepository
     public function findByReference(ProductDto $dto): ?Collection
     {
         $query = $this->createQueryBuilder('p')
-            ->leftjoin('p.seller', 's')
+            ->leftjoin('p.prices', 'pr')
+            ->leftjoin('pr.seller', 's')
             ->andWhere('p.reference = :reference')
             ->setParameter('reference', $dto->getReference())
             ->andWhere('p.brand = :brand')
@@ -111,7 +111,7 @@ class ProductRepository extends ServiceEntityRepository
             ->setParameter('poses', $dto->getPoses())
             ->andWhere('p.sensibility = :sensibility')
             ->setParameter('sensibility', $dto->getSensibility())
-            ->andWhere('s.name != :seller')
+            ->andWhere('pr.seller != :seller')
             ->setParameter('seller', $dto->getSeller());
         return new ArrayCollection($query->getQuery()->getResult());
     }

@@ -91,17 +91,24 @@ class ProductService
         foreach ($duplicates as $reference) {
             $mainReference = $reference->get('main')->first();
             $duplicateReference = $reference->get('duplicate');
-            $seller = $this->sellerRepository->findOneBy(array('name' => $duplicateReference->getSeller()));
-            $price = new Price(
-                $duplicateReference->getPrice(),
-                'EUR',
-                $mainReference,
-                $seller,
-                $duplicateReference->getIsAvailable(),
-                $duplicateReference->getProductUrl()
-            );
-            $mainReference->addPrice($price);
-            $this->entityManager->persist($price);
+            $duplicateSeller = $this->sellerRepository->findOneBy(array('name' => $duplicateReference->getSeller()));
+            $mainReferenceSellers = array();
+            foreach ($mainReference->getPrices() as $price) {
+                $mainReferenceSellers[] = $price->getSeller();
+            }
+            if (!in_array($duplicateSeller, $mainReferenceSellers)) {
+                $price = new Price(
+                    $duplicateReference->getPrice(),
+                    'EUR',
+                    $mainReference,
+                    $duplicateSeller,
+                    $duplicateReference->getIsAvailable(),
+                    $duplicateReference->getProductUrl()
+                );
+                $mainReference->addPrice($price);
+                $this->entityManager->persist($price);
+                
+            }          
             $data->removeElement($duplicateReference);
         }
         $this->entityManager->flush();
@@ -127,8 +134,6 @@ class ProductService
             );
 
             $product->setCreatedAt(new DateTimeImmutable());
-            $product->addSeller($seller);
-
             $price = new Price(
                 $item->getPrice(),
                 'EUR',

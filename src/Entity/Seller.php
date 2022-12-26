@@ -21,16 +21,11 @@ class Seller
     #[ORM\Column(length: 255)]
     private ?string $url = null;
 
-
-    #[ORM\ManyToMany(targetEntity: Product::class, mappedBy: 'seller')]
-    private Collection $products;
-
     #[ORM\OneToMany(mappedBy: 'seller', targetEntity: Price::class)]
     private Collection $prices;
 
     public function __construct()
     {
-        $this->products = new ArrayCollection();
         $this->prices = new ArrayCollection();
     }
 
@@ -63,33 +58,6 @@ class Seller
         return $this;
     }
 
-
-    /**
-     * @return Collection<int, Product>
-     */
-    public function getProducts(): Collection
-    {
-        return $this->products;
-    }
-
-    public function addProduct(Product $product): self
-    {
-        if (!$this->products->contains($product)) {
-            $this->products->add($product);
-            $product->addSeller($this);
-        }
-
-        return $this;
-    }
-
-    public function removeProduct(Product $product): self
-    {
-        if ($this->products->removeElement($product)) {
-            $product->removeSeller($this);
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Price>
