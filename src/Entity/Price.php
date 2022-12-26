@@ -26,7 +26,7 @@ class Price
     #[ORM\JoinColumn(nullable: false, onDelete: "cascade" )]
     private ?Product $product = null;
 
-    #[ORM\ManyToOne(inversedBy: 'prices')]
+    #[ORM\ManyToOne(inversedBy: 'prices', fetch:'EAGER')]
     private ?Seller $seller = null;
 
     #[ORM\Column]

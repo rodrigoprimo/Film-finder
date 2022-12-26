@@ -100,7 +100,7 @@ class ProductRepository extends ServiceEntityRepository
     {
         $query = $this->createQueryBuilder('p')
             ->leftjoin('p.prices', 'pr')
-            ->leftjoin('pr.seller', 's')
+            ->leftJoin('pr.seller', 's')
             ->andWhere('p.reference = :reference')
             ->setParameter('reference', $dto->getReference())
             ->andWhere('p.brand = :brand')
@@ -111,7 +111,7 @@ class ProductRepository extends ServiceEntityRepository
             ->setParameter('poses', $dto->getPoses())
             ->andWhere('p.sensibility = :sensibility')
             ->setParameter('sensibility', $dto->getSensibility())
-            ->andWhere('pr.seller != :seller')
+            ->andWhere('s.name != :seller')
             ->setParameter('seller', $dto->getSeller());
         return new ArrayCollection($query->getQuery()->getResult());
     }

@@ -107,8 +107,7 @@ class ProductService
                 );
                 $mainReference->addPrice($price);
                 $this->entityManager->persist($price);
-                
-            }          
+            }
             $data->removeElement($duplicateReference);
         }
         $this->entityManager->flush();
@@ -122,7 +121,6 @@ class ProductService
     {
         $seller = $this->sellerRepository->findOneBy(array('name' => $item->getSeller()));
         $registeredProduct = $this->productRepository->findOneBy(array('name' => $item->getName()));
-
         if (!$registeredProduct) {
             $product = new Product(
                 $item->getName(),
@@ -150,7 +148,6 @@ class ProductService
                 'seller' => $seller,
                 'product' => $registeredProduct
             ]);
-
             $registeredPrice->setPreviousPrice($registeredPrice->getCurrentPrice())
                 ->setCurrentPrice($item->getPrice())
                 ->setIsAvailable($item->getIsAvailable());
