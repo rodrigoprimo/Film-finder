@@ -29,3 +29,7 @@ yarn-error.log
 ### settings ###
 /.vscode/
 ### settings
+
+###> phpstan/phpstan ###
+phpstan.neon
+###< phpstan/phpstan ###
