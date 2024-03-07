@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\SerializedName;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 class Product
@@ -17,24 +18,23 @@ class Product
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $name = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $reference = null;
+    private ?string $iso = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $sensibility = null;
-
+    #[SerializedName('formats')]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $format = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $type = null;
+    private ?string $process = null;
 
     #[ORM\Column(nullable: true)]
     private ?string $poses = null;
 
+    #[SerializedName('make')]
     #[ORM\Column(length: 255, nullable:true)]
     private ?string $brand = null;
 
@@ -44,28 +44,26 @@ class Product
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, fetch:'EAGER')]
+    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class)]
     private Collection $prices;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $base = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $origin = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $details = null;
   
 
-    public function __construct(
-        string $name,
-        ?string $brand = null,
-        ?string $format = null,
-        ?string $poses = null,
-        ?string $sensibility = null,
-        ?string $reference = null
+     public function __construct(
         )
     {
-        $this->name = $name;
-        $this->brand = $brand;
         $this->prices = new ArrayCollection();
+        $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = new DateTimeImmutable();
-        $this->format = $format;
-        $this->poses = $poses;
-        $this->sensibility = $sensibility;
-        $this->reference = $reference;
-    }
+    } 
 
     public function getId(): ?int
     {
@@ -77,34 +75,21 @@ class Product
         return $this->name;
     }
 
-    public function setName(string $name): self
+    public function setName(?string $name): self
     {
         $this->name = $name;
 
         return $this;
     }
 
-
-    public function getReference(): ?string
+    public function getIso(): ?string
     {
-        return $this->reference;
+        return $this->iso;
     }
 
-    public function setReference(?string $reference): self
+    public function setIso(?string $iso): self
     {
-        $this->reference = $reference;
-
-        return $this;
-    }
-
-    public function getSensibility(): ?string
-    {
-        return $this->sensibility;
-    }
-
-    public function setSensibility(?string $sensibility): self
-    {
-        $this->sensibility = $sensibility;
+        $this->iso = $iso;
 
         return $this;
     }
@@ -121,14 +106,14 @@ class Product
         return $this;
     }
 
-    public function getType(): ?string
+    public function getProcess(): ?string
     {
-        return $this->type;
+        return $this->process;
     }
 
-    public function setType(?string $type): self
+    public function setProcess(?string $process): self
     {
-        $this->type = $type;
+        $this->process = $process;
 
         return $this;
     }
@@ -208,6 +193,42 @@ class Product
                 $price->setProduct(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getBase(): ?string
+    {
+        return $this->base;
+    }
+
+    public function setBase(?string $base): static
+    {
+        $this->base = $base;
+
+        return $this;
+    }
+
+    public function getOrigin(): ?string
+    {
+        return $this->origin;
+    }
+
+    public function setOrigin(?string $origin): static
+    {
+        $this->origin = $origin;
+
+        return $this;
+    }
+
+    public function getDetails(): ?string
+    {
+        return $this->details;
+    }
+
+    public function setDetails(?string $details): static
+    {
+        $this->details = $details;
 
         return $this;
     }
