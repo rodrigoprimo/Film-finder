@@ -4,6 +4,7 @@ namespace App\Service;
 
 use Goutte\Client;
 use App\Dto\ProductDto;
+use App\Entity\Product;
 use App\Enum\BrandEnum;
 use App\Enum\PosesEnum;
 use App\Enum\FormatEnum;
@@ -180,45 +181,46 @@ class ScraperService
     }
 
     /**
-     * @param  ProductDto $item
-     * @return ProductDto
+     * @param  Product $item
+     * @return Product
      */
-    public function splitReferences(ProductDto $item): ProductDto
+    public function splitReferences(string $itemName): Product
     {
-        $itemReference = $item->getName();
+        $product = new Product();
         foreach (BrandEnum::cases() as $brand) {
-            preg_match('/' . $brand->value . ' /', $item->getName(), $matches);
+            preg_match('/' . $brand->value . ' /', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setBrand(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $product->setBrand(trim($matches[0]));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
 
         foreach (FormatEnum::cases() as $format) {
-            preg_match('/' . $format->value . '/', $item->getName(), $matches);
+            preg_match('/' . $format->value . '/', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setFormat(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $product->setFormat(trim($matches[0]));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
 
         foreach (PosesEnum::cases() as $poses) {
-            preg_match('/' . $poses->value . '/', $item->getName(), $matches);
+            preg_match('/' . $poses->value . '/', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setPoses(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $product->setPoses(trim($matches[0]));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
 
-        foreach (SensibilityEnum::cases() as $sensibility) {
-            preg_match('/' . $sensibility->value . ' /', $item->getName(), $matches);
+        foreach (SensibilityEnum::cases() as $iso) {
+            preg_match('/' . $iso->value . ' /', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setSensibility(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $product->setIso(trim($matches[0]));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
-        $item->setReference(StringHelper::formatProductReference($itemReference));
-        return $item;
+
+         $product->setName($itemName);
+        return $product;
     }
 
     /**

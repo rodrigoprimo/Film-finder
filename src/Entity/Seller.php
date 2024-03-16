@@ -92,6 +92,6 @@ class Seller
 
     public function __toString()
     {
-        return $this->name;
+        return $this->name ?? 'unknow';
     }
 }

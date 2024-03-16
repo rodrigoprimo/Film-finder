@@ -2,8 +2,9 @@
 
 namespace App\Entity;
 
-use App\Repository\PriceRepository;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\PriceRepository;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ORM\Entity(repositoryClass: PriceRepository::class)]
 class Price
@@ -13,6 +14,7 @@ class Price
     #[ORM\Column]
     private ?int $id = null;
 
+    #[SerializedName('price')]
     #[ORM\Column]
     private ?float $currentPrice = null;
 
@@ -20,13 +22,13 @@ class Price
     private ?float $previousPrice = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $currency = null;
+    private ?string $currency = 'EUR';
 
-    #[ORM\ManyToOne(inversedBy: 'prices')]
-    #[ORM\JoinColumn(nullable: false, onDelete: "cascade" )]
+    #[ORM\ManyToOne(inversedBy: 'prices', cascade: ['persist'])]
+    #[ORM\JoinColumn(nullable: true )]
     private ?Product $product = null;
 
-    #[ORM\ManyToOne(inversedBy: 'prices', fetch:'EAGER')]
+    #[ORM\ManyToOne(inversedBy: 'prices', cascade:['persist'])]
     private ?Seller $seller = null;
 
     #[ORM\Column]
@@ -35,21 +37,8 @@ class Price
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $productUrl = null;
 
-    public function __construct(
-        float $currentPrice,
-        string $currency,
-        Product $product,
-        Seller $seller,
-        bool $isAvailable,
-        string $productUrl
-        )
+    public function __construct()
     {
-        $this->currentPrice = $currentPrice;
-        $this->currency = $currency;
-        $this->product = $product;
-        $this->seller = $seller;
-        $this->isAvailable = $isAvailable;
-        $this->productUrl = $productUrl;
     }
 
     public function getId(): ?int

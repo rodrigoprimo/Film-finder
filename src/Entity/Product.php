@@ -44,7 +44,7 @@ class Product
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class)]
+    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, cascade: ['persist'])]
     private Collection $prices;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -75,7 +75,7 @@ class Product
         return $this->name;
     }
 
-    public function setName(?string $name): self
+    public function setName(?string $name)
     {
         $this->name = $name;
 
@@ -232,5 +232,4 @@ class Product
 
         return $this;
     }
-
 }

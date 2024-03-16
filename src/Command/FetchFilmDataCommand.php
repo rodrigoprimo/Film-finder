@@ -2,13 +2,14 @@
 
 namespace App\Command;
 
-use App\DataTransformer\ProductToDtoTransformer;
-use App\Repository\ProductRepository;
 use Fuse\Fuse;
+use App\Entity\Price;
 use App\Service\ProductService;
 use App\Service\ScraperService;
+use App\Repository\PriceRepository;
+use App\Repository\ProductRepository;
+use App\Repository\SellerRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
 #[AsCommand(
     name: 'fetch:filmdata',
@@ -33,7 +35,9 @@ class FetchFilmDataCommand extends Command
         private ScraperService $scraperService,
         private ProductService $productService,
         private ProductRepository $productRepository,
-        private ProductToDtoTransformer $productTransformer
+        private PriceRepository $priceRepository,
+        private SellerRepository $sellerRepository,
+        private DenormalizerInterface $denormalizer
     ) {
         parent::__construct();
     }
@@ -66,7 +70,7 @@ class FetchFilmDataCommand extends Command
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
             //$data = $this->scraperService->getNationPhotoData();
             $data = $this->scraperService->getStaticData('Nation Photo');
-            $this->addFromSource($data, $progressBar);
+            //$this->addFromSource($data, $progressBar);
         }
 
         if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
@@ -81,25 +85,23 @@ class FetchFilmDataCommand extends Command
 
             ]);
 
-       
-      
-            $results= [];
-           // for($i = 0; $i < 10 ; $i++){
-            foreach($data as $item){
-                $dto = $this->productTransformer->transform($item);
-                $splittedItem = $this->scraperService->splitReferences($dto);
-    
-                if(count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0){
-                    $match = $fuse->search($splittedItem->getBrand() . ' ' . $splittedItem->getReference() . ' ' . $splittedItem->getSensibility());
-                    $results[] = $match[0] ?? [];
-                    continue;
-                }
-                $results[] = [];
-            }
 
-           
-            dd(array_splice($results, 0, 50));
-            //$this->addFromSource($data, $progressBar);
+            $results = [];
+            foreach ($data as $item) {
+                $price = $this->denormalizer->denormalize($item, Price::class);
+                $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
+                $splittedItem = $this->scraperService->splitReferences($item['name']);
+
+                if (count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0) {
+                    $match = $fuse->search($splittedItem->getBrand() . ' ' . $splittedItem->getName() . ' ' . $splittedItem->getIso());
+                    if ($match[0]) {
+                        $product = $this->productRepository->findOneById($match[0]['item']['id']);
+                        $price->setProduct($product);
+                    }
+                }
+                $results[] = $price;
+            }
+            $this->addFromSource($results, $progressBar);
         }
 
         $progressBar->finish();
@@ -108,18 +110,14 @@ class FetchFilmDataCommand extends Command
         return Command::SUCCESS;
     }
 
-    /**
-     * @param  Collection  $data
-     * @param  ProgressBar $progressBar
-     * @return void
-     */
-    private function addFromSource(Collection $data, ProgressBar $progressBar): void
+    private function addFromSource(array $data, ProgressBar $progressBar): void
     {
         // $this->productService->mergeAndRemoveDuplicateReferences($data);
         $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
         $progressBar->start();
         foreach ($data as $item) {
-           // $this->productService->createOrUpdate($item);
+            //$this->productService->createOrUpdate($this->productTransformer->transform($item));
+            $this->priceRepository->save($item);
             $progressBar->advance();
         }
         $this->em->flush();

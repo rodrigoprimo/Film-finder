@@ -3,8 +3,6 @@
 namespace App\Service;
 
 use App\Entity\Price;
-use DateTimeImmutable;
-use App\Dto\ProductDto;
 use App\Entity\Product;
 use App\Repository\PriceRepository;
 use App\Repository\SellerRepository;
@@ -119,25 +117,19 @@ class ProductService
         $this->entityManager->flush();
     }
 
-    /**
-     * @return void
-     * @param  ProductDto $item
-     */
-    public function createOrUpdate(ProductDto $item): void
+    public function createOrUpdate(array $item): void
     {
         $seller = $this->sellerRepository->findOneBy(array('name' => $item->getSeller()));
-        $registeredProduct = $this->productRepository->findOneBy(array('name' => $item->getName()));
-        if (!$registeredProduct) {
-            $product = new Product(
-                $item->getName(),
-                $item->getBrand(),
-                $item->getFormat(),
-                $item->getPoses(),
-                $item->getSensibility(),
-                $item->getReference()
-            );
+        $product = $this->productRepository->findOneBy(array('name' => $item->getName()));
+       // if (!$registeredProduct) {
+            $product = new Product();
+            $product->setName($item->getName())
+            ->setIso($item->getSensibility())
+            ->setFormat($item->getFormat())
+            ->setProcess('none')
+            ->setPoses($item->getPoses())
+            ->setBrand($item->getBrand());
 
-            $product->setCreatedAt(new DateTimeImmutable());
             $price = new Price(
                 $item->getPrice(),
                 'EUR',
@@ -146,10 +138,9 @@ class ProductService
                 $item->getIsAvailable(),
                 $item->getProductUrl(),
             );
-
-            $this->entityManager->persist($product);
+           // $this->entityManager->persist($item);
             $this->entityManager->persist($price);
-        } else {
+         /* }  else {
             $registeredPrice = $this->priceRepository->findOneBy([
                 'seller' => $seller,
                 'product' => $registeredProduct
@@ -162,6 +153,6 @@ class ProductService
 
             $this->entityManager->persist($registeredProduct);
             $this->entityManager->persist($registeredPrice);
-        }
+        } */
     }
 }

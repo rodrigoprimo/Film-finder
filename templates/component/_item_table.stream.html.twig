@@ -29,9 +29,9 @@
 								<span class="badge text-bg-warning seller-count">{{item.prices|length ~ ' ' ~ seller_label}}</span>
 							</th>
 							<td class='text-center align-middle'>
-								{% if item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
+								{% if item.prices is not empty and item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
 									<span style="color:#1631f7;; font-size: 20px;">=</span>
-								{% elseif item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
+								{% elseif item.prices is not empty and item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
 									<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i>
 								{% else %}
 									<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i>
