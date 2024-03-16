@@ -7,16 +7,18 @@ use App\Entity\Price;
 use App\Entity\Seller;
 use App\Enum\SellerEnum;
 use App\Manager\ProductManager;
+use App\Repository\SellerRepository;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 
-class PriceFixtures extends Fixture implements DependentFixtureInterface
+class PriceFixtures extends Fixture implements FixtureGroupInterface
 {
 
     private ProductManager $productManager;
 
-    public function __construct(ProductManager $productManager)
+    public function __construct(ProductManager $productManager, private SellerRepository $sellerRepository)
     {
         $this->productManager = $productManager;
     }
@@ -28,15 +30,16 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
         $products = $this->productManager->findAllProducts();
 
         foreach ($products as $product) {
-            $sellers = array();
+           // $sellers = array();
 
-            for ($i = 0; $i < rand(1, 4); $i++) {
-                /** @var Seller $seller */
+           /*  for ($i = 0; $i < rand(1, 4); $i++) {
                 $seller = $this->getReference((string) array_rand(SellerEnum::getAllChoices()));
                 $sellers[] = $seller;
-            }
+            } */
 
-            foreach ($sellers as $seller) {
+            $seller = $this->sellerRepository->findOneBy(['name' => 'Labo Argentique']);
+
+            for($i = 0 ; $i < 2 ; $i ++) {
                 $price = new Price(
                     rand(10, 5000) / 100,
                     'EUR',
@@ -61,5 +64,10 @@ class PriceFixtures extends Fixture implements DependentFixtureInterface
             ProductFixtures::class,
             SellerFixtures::class
         ];
+    }
+
+    public static function getGroups(): array
+    {
+        return ['price'];
     }
 }

@@ -19,11 +19,11 @@ class ProductToDtoTransformer implements DataTransformerInterface
         }
 
         $dto = new ProductDto();
-        $dto->name = $value->getName();
-        $dto->price = $value->getPrice();
-        $dto->isAvailable = $value->getIsAvailable();
-        $dto->productUrl = $value->getProductUrl();
-        $dto->seller = $value->getSeller();
+        $dto->name = $value['name'];
+        $dto->price = $value['price'];
+        $dto->isAvailable = $value['isAvailable'];
+        $dto->productUrl = $value['productUrl'];
+        $dto->seller = $value['seller'];
 
         return $dto;
     }

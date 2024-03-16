@@ -100,12 +100,14 @@ class ScraperService
      */
     public function getStaticData(string $seller): Collection
     {
-        $data = $this->rawProductRepository->findBySeller($seller);
+        $data = $this->rawProductRepository->findAllToArray();
         $splittedData = new ArrayCollection();
+        //dd($data);
         foreach ($data as $item) {
+           
             $dto = $this->productTransformer->transform($item);
-            $splittedItem = $this->splitReferences($dto);
-            $splittedData->add($splittedItem);
+            //$splittedItem = $this->splitReferences($dto);
+            $splittedData->add($item);
         }
         return $splittedData;
     }
@@ -181,7 +183,7 @@ class ScraperService
      * @param  ProductDto $item
      * @return ProductDto
      */
-    private function splitReferences(ProductDto $item): ProductDto
+    public function splitReferences(ProductDto $item): ProductDto
     {
         $itemReference = $item->getName();
         foreach (BrandEnum::cases() as $brand) {

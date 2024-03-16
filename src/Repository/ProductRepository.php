@@ -116,6 +116,12 @@ class ProductRepository extends ServiceEntityRepository
         return new ArrayCollection($query->getQuery()->getResult());
     }
 
+    public function findAllToArray(): array{
+        return $this->createQueryBuilder('p')
+        ->getQuery()
+        ->getArrayResult();
+    }
+
     //    /**
     //     * @return dto[] Returns an array of Product objects
     //     */
