@@ -55,6 +55,9 @@ class Product
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $details = null;
+
+    #[ORM\ManyToMany(targetEntity: PriceHistory::class, mappedBy: 'product')]
+    private Collection $priceHistories;
   
 
      public function __construct(
@@ -63,6 +66,7 @@ class Product
         $this->prices = new ArrayCollection();
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = new DateTimeImmutable();
+        $this->priceHistories = new ArrayCollection();
     } 
 
     public function getId(): ?int
@@ -229,6 +233,33 @@ class Product
     public function setDetails(?string $details): static
     {
         $this->details = $details;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, PriceHistory>
+     */
+    public function getPriceHistories(): Collection
+    {
+        return $this->priceHistories;
+    }
+
+    public function addPriceHistory(PriceHistory $priceHistory): static
+    {
+        if (!$this->priceHistories->contains($priceHistory)) {
+            $this->priceHistories->add($priceHistory);
+            $priceHistory->addProduct($this);
+        }
+
+        return $this;
+    }
+
+    public function removePriceHistory(PriceHistory $priceHistory): static
+    {
+        if ($this->priceHistories->removeElement($priceHistory)) {
+            $priceHistory->removeProduct($this);
+        }
 
         return $this;
     }

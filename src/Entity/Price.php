@@ -18,9 +18,6 @@ class Price
     #[ORM\Column]
     private ?float $currentPrice = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?float $previousPrice = null;
-
     #[ORM\Column(length: 255)]
     private ?string $currency = 'EUR';
 
@@ -36,6 +33,19 @@ class Price
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $productUrl = null;
+
+    #[SerializedName('name')]
+    #[ORM\Column(length: 255)]
+    private ?string $label = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $quantity = null;
+
+    #[ORM\Column]
+    private ?bool $spool = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $spoolLength = null;
 
     public function __construct()
     {
@@ -54,18 +64,6 @@ class Price
     public function setCurrentPrice(float $currentPrice): self
     {
         $this->currentPrice = $currentPrice;
-
-        return $this;
-    }
-
-    public function getPreviousPrice(): ?float
-    {
-        return $this->previousPrice;
-    }
-
-    public function setPreviousPrice(?float $previousPrice): self
-    {
-        $this->previousPrice = $previousPrice;
 
         return $this;
     }
@@ -126,6 +124,54 @@ class Price
     public function setProductUrl(?string $productUrl): self
     {
         $this->productUrl = $productUrl;
+
+        return $this;
+    }
+
+    public function getLabel(): ?string
+    {
+        return $this->label;
+    }
+
+    public function setLabel(string $label): static
+    {
+        $this->label = $label;
+
+        return $this;
+    }
+
+    public function getQuantity(): ?int
+    {
+        return $this->quantity;
+    }
+
+    public function setQuantity(?int $quantity): static
+    {
+        $this->quantity = $quantity;
+
+        return $this;
+    }
+
+    public function isSpool(): ?bool
+    {
+        return $this->spool;
+    }
+
+    public function setSpool(bool $spool): static
+    {
+        $this->spool = $spool;
+
+        return $this;
+    }
+
+    public function getSpoolLength(): ?float
+    {
+        return $this->spoolLength;
+    }
+
+    public function setSpoolLength(?float $spoolLength): static
+    {
+        $this->spoolLength = $spoolLength;
 
         return $this;
     }
