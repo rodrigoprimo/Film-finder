@@ -67,56 +67,6 @@ class ProductService
         return array_filter($data);
     }
 
-    /**
-     * @param  Collection $data
-     * @return Collection
-     */
-    public function findDuplicateReference(Collection $data): Collection
-    {
-        $duplicates = new ArrayCollection();
-        foreach ($data as $item) {
-            if ($item->getFormat() && $item->getPoses() && $item->getSensibility()) {
-                $mainReference = $this->productManager->findByReference($item);
-                if (!$mainReference->isEmpty()) {
-                    $duplicates->add(new ArrayCollection(array('main' => $mainReference, 'duplicate' => $item)));
-                }
-            }
-        }
-        return $duplicates;
-    }
-
-    /**
-     * @param  Collection $data
-     * @return void
-     */
-    public function mergeAndRemoveDuplicateReferences(Collection $data): void
-    {
-        $duplicates = $this->findDuplicateReference($data);
-        foreach ($duplicates as $reference) {
-            $mainReference = $reference->get('main')->first();
-            $duplicateReference = $reference->get('duplicate');
-            $duplicateSeller = $this->sellerRepository->findOneBy(array('name' => $duplicateReference->getSeller()));
-            $mainReferenceSellers = array();
-            foreach ($mainReference->getPrices() as $price) {
-                $mainReferenceSellers[] = $price->getSeller();
-            }
-            if (!in_array($duplicateSeller, $mainReferenceSellers)) {
-                $price = new Price(
-                    $duplicateReference->getPrice(),
-                    'EUR',
-                    $mainReference,
-                    $duplicateSeller,
-                    $duplicateReference->getIsAvailable(),
-                    $duplicateReference->getProductUrl()
-                );
-                $mainReference->addPrice($price);
-                $this->entityManager->persist($price);
-            }
-            $data->removeElement($duplicateReference);
-        }
-        $this->entityManager->flush();
-    }
-
     public function createOrUpdate(array $item): void
     {
         $seller = $this->sellerRepository->findOneBy(array('name' => $item->getSeller()));

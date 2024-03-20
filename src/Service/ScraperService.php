@@ -3,7 +3,6 @@
 namespace App\Service;
 
 use Goutte\Client;
-use App\Dto\ProductDto;
 use App\Entity\Product;
 use App\Enum\BrandEnum;
 use App\Enum\PosesEnum;
@@ -12,7 +11,6 @@ use App\Helper\StringHelper;
 use App\Enum\SensibilityEnum;
 use App\Repository\RawProductRepository;
 use Doctrine\Common\Collections\Collection;
-use App\DataTransformer\ProductToDtoTransformer;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -40,27 +38,19 @@ class ScraperService
     private RawProductRepository $rawProductRepository;
 
     /**
-     * @var ProductToDtoTransformer
-     */
-    private ProductToDtoTransformer $productTransformer;
-
-    /**
      * @param  ParameterBagInterface   $parameters
      * @param  DenormalizerInterface   $denormalizer
      * @param  RawProductRepository    $rawProductRepository
-     * @param  ProductToDtoTransformer $productTransformer
      */
     public function __construct(
         ParameterBagInterface $parameters,
         DenormalizerInterface $denormalizer,
-        RawProductRepository $rawProductRepository,
-        ProductToDtoTransformer $productTransformer
+        RawProductRepository $rawProductRepository
     ) {
         $this->parameters = $parameters;
         $this->denormalizer = $denormalizer;
         $this->mergedData = new ArrayCollection();
         $this->rawProductRepository = $rawProductRepository;
-        $this->productTransformer = $productTransformer;
     }
 
 
@@ -105,18 +95,13 @@ class ScraperService
         $splittedData = new ArrayCollection();
         //dd($data);
         foreach ($data as $item) {
-           
-            $dto = $this->productTransformer->transform($item);
             //$splittedItem = $this->splitReferences($dto);
             $splittedData->add($item);
         }
         return $splittedData;
     }
 
-    /**
-     * @param  integer $page
-     * @return ProductDto[]
-     */
+    
     private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new Client();
@@ -138,7 +123,7 @@ class ScraperService
                     'product_url' => $productUrl,
                     'seller' => 'Nation Photo'
                 );
-                return  $this->denormalizer->denormalize($item, ProductDto::class);
+                return  $this->denormalizer->denormalize($item, Product::class);
             }
         );
         return $data;
@@ -146,7 +131,7 @@ class ScraperService
 
     /**
      * @param  integer $page
-     * @return ProductDto[]
+     * @return Product[]
      */
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
@@ -166,7 +151,7 @@ class ScraperService
                     'product_url' => $productUrl,
                     'seller' => 'Labo Argentique'
                 );
-                return  $this->denormalizer->denormalize($item, ProductDto::class);
+                return  $this->denormalizer->denormalize($item, Product::class);
             }
         );
         return $data;
@@ -223,20 +208,7 @@ class ScraperService
         return $product;
     }
 
-    /**
-     * @param  Collection $data
-     * @return void
-     * @phpstan-ignore-next-line
-     */
-    private function addToMergedData(Collection $data): void
-    {
-        foreach ($data as $page) {
-            foreach ($page as $item) {
-                $this->splitReferences($item);
-                $this->mergedData->add($item);
-            }
-        }
-    }
+    
 
     /**
      * @param  Collection $data

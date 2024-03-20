@@ -2,8 +2,6 @@
 
 namespace App\Dto;
 
-use App\Entity\Product;
-
 class PriceDto
 {
 

@@ -3,13 +3,11 @@
 namespace App\Repository;
 
 use App\Dto\FilterDto;
-use App\Dto\ProductDto;
 use App\Entity\Product;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use PhpParser\ErrorHandler\Collecting;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -92,11 +90,7 @@ class ProductRepository extends ServiceEntityRepository
         return new ArrayCollection($query->getQuery()->getResult());
     }
 
-    /**
-     * @param  ProductDto      $dto
-     * @return Collection|null
-     */
-    public function findByReference(ProductDto $dto): ?Collection
+    public function findByReference($dto): ?Collection
     {
         $query = $this->createQueryBuilder('p')
             ->leftjoin('p.prices', 'pr')
