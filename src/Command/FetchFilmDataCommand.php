@@ -7,8 +7,8 @@ use App\Entity\Price;
 use App\Service\ProductService;
 use App\Service\ScraperService;
 use App\Repository\PriceRepository;
-use App\Repository\ProductRepository;
 use App\Repository\SellerRepository;
+use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
@@ -85,7 +85,6 @@ class FetchFilmDataCommand extends Command
 
             ]);
 
-
             $results = [];
             foreach ($data as $item) {
                 $price = $this->denormalizer->denormalize($item, Price::class);
@@ -96,9 +95,10 @@ class FetchFilmDataCommand extends Command
                     $match = $fuse->search($splittedItem->getBrand() . ' ' . $splittedItem->getName() . ' ' . $splittedItem->getIso());
                     if ($match[0]) {
                         $product = $this->productRepository->findOneById($match[0]['item']['id']);
-                        $price->setProduct($product);
+                        $price->setProduct($product);   
                     }
                 }
+                $price->setSpool(false);
                 $results[] = $price;
             }
             $this->addFromSource($results, $progressBar);
