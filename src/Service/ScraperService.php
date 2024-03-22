@@ -2,7 +2,7 @@
 
 namespace App\Service;
 
-use Goutte\Client;
+use App\Entity\Price;
 use App\Entity\Product;
 use App\Enum\BrandEnum;
 use App\Enum\PosesEnum;
@@ -10,7 +10,9 @@ use App\Enum\FormatEnum;
 use App\Helper\StringHelper;
 use App\Enum\SensibilityEnum;
 use App\Repository\RawProductRepository;
+use App\Repository\SellerRepository;
 use Doctrine\Common\Collections\Collection;
+use Symfony\Component\BrowserKit\HttpBrowser;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -37,6 +39,8 @@ class ScraperService
      */
     private RawProductRepository $rawProductRepository;
 
+    private SellerRepository $sellerRepository;
+
     /**
      * @param  ParameterBagInterface   $parameters
      * @param  DenormalizerInterface   $denormalizer
@@ -45,12 +49,14 @@ class ScraperService
     public function __construct(
         ParameterBagInterface $parameters,
         DenormalizerInterface $denormalizer,
-        RawProductRepository $rawProductRepository
+        RawProductRepository $rawProductRepository,
+        SellerRepository $sellerRepository
     ) {
         $this->parameters = $parameters;
         $this->denormalizer = $denormalizer;
         $this->mergedData = new ArrayCollection();
         $this->rawProductRepository = $rawProductRepository;
+        $this->sellerRepository = $sellerRepository;
     }
 
 
@@ -104,7 +110,7 @@ class ScraperService
     
     private function nationPhotoFetchPage(int $page = 1): array
     {
-        $client = new Client();
+        $client = new HttpBrowser();
 
         $crawler = $client->request('GET', $this->parameters->get('nation_photo_url') . '?page=' . $page);
 
@@ -121,9 +127,11 @@ class ScraperService
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl,
-                    'seller' => 'Nation Photo'
+                    'seller' => $this->sellerRepository->findOneByName('Nation Photo')
                 );
-                return  $this->denormalizer->denormalize($item, Product::class);
+                 $price = $this->denormalizer->denormalize($item, Price::class);
+                 $price->setSeller($item['seller']);
+                 return $price;
             }
         );
         return $data;
@@ -135,7 +143,7 @@ class ScraperService
      */
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
-        $client = new Client();
+        $client = new HttpBrowser();
         $crawler = $client->request('GET', $this->parameters->get('labo_argentique_url') . '?page=' . $page);
         $data = $crawler->filter('.product-miniature')->each(
             function ($node) {
@@ -149,9 +157,11 @@ class ScraperService
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl,
-                    'seller' => 'Labo Argentique'
+                    'seller' => $this->sellerRepository->findOneByName('Labo Argentique')
                 );
-                return  $this->denormalizer->denormalize($item, Product::class);
+                $price = $this->denormalizer->denormalize($item, Price::class);
+                $price->setSeller($item['seller']);
+                return $price;
             }
         );
         return $data;
@@ -219,7 +229,7 @@ class ScraperService
         $mergedData = new ArrayCollection();
         foreach ($data as $page) {
             foreach ($page as $item) {
-                $this->splitReferences($item);
+                $this->splitReferences($item->getLabel());
                 $mergedData->add($item);
             }
         }
