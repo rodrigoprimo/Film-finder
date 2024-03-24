@@ -161,7 +161,7 @@ class ScraperService
         }
 
         foreach (FormatEnum::cases() as $format) {
-            preg_match('/' . $format->value . '/', $itemName, $matches);
+            preg_match('/' . addslashes($format->value) . '/i', $itemName, $matches);
             if (!empty($matches)) {
                 $product->setFormat(trim($matches[0]));
                 $itemName = str_replace($matches[0], '', $itemName);

@@ -47,6 +47,12 @@ class Price
     #[ORM\Column(nullable: true)]
     private ?float $spoolLength = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $format = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $poses = null;
+
     public function __construct()
     {
     }
@@ -172,6 +178,30 @@ class Price
     public function setSpoolLength(?float $spoolLength): static
     {
         $this->spoolLength = $spoolLength;
+
+        return $this;
+    }
+
+    public function getFormat(): ?string
+    {
+        return $this->format;
+    }
+
+    public function setFormat(?string $format): static
+    {
+        $this->format = $format;
+
+        return $this;
+    }
+
+    public function getPoses(): ?int
+    {
+        return $this->poses;
+    }
+
+    public function setPoses(?int $poses): static
+    {
+        $this->poses = $poses;
 
         return $this;
     }

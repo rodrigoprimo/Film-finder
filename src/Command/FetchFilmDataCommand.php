@@ -79,16 +79,20 @@ class FetchFilmDataCommand extends Command
 
         $results = [];
         $resultsDebug = [];
+        $test = [];
         foreach ($data as $item) {
             $price = $this->denormalizer->denormalize($item, Price::class);
             $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
             $splittedItem = $this->scraperService->splitReferences($item['name']);
 
+            $test[] = $splittedItem;
             if (count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0) {
-                $match = $tnt->search($price->getLabel(), 5);
+                $match = $tnt->search(strtolower($price->getLabel()), 5);
                 if (!empty($match) && !empty($match['ids'])) {
                     $product = $this->productRepository->findOneById($match['ids'][0]);
-                    $price->setProduct($product);
+                    $price->setProduct($product)
+                    ->setFormat($splittedItem->getFormat())
+                    ->setPoses($splittedItem->getPoses());
 
                     $resultsDebug[] = [
                         'stock' =>  $product->getBrand() . ' ' . $product->getName(),

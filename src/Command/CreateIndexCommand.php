@@ -24,7 +24,7 @@ class CreateIndexCommand extends Command
     ) {
         parent::__construct();
     }
-    
+
     protected function configure(): void
     {
     }
