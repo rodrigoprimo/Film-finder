@@ -22,20 +22,20 @@
 					{% for item in pagination %}
 						<tr>
 							<th class='align-middle'>
-								<a href="{{path('app_item_details', {id: item.id})}}" class='product-name'>{{item.name}}</a>
+								<a href="{{path('app_item_details', {id: item.id})}}" class='product-name'>{{item.brand ~ ' '~ item.name}}</a>
 							</th>
 							<th class='text-center align-middle'>	
 								{% set seller_label = item.prices|length > 1 ? 'sellers' : 'seller' %}
 								<span class="badge text-bg-warning seller-count">{{item.prices|length ~ ' ' ~ seller_label}}</span>
 							</th>
 							<td class='text-center align-middle'>
-								{% if item.prices is not empty and item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
+								{# {% if item.prices is not empty and item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
 									<span style="color:#1631f7;; font-size: 20px;">=</span>
 								{% elseif item.prices is not empty and item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
 									<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i>
 								{% else %}
 									<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i>
-								{% endif %}
+								{% endif %} #}
 							</td>
 							<td class='text-center align-middle'>
 							{{price_range(item.prices)}}

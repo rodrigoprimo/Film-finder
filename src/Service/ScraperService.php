@@ -16,6 +16,7 @@ use Symfony\Component\BrowserKit\HttpBrowser;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Serializer\SerializerInterface;
 
 class ScraperService
 {
@@ -24,48 +25,21 @@ class ScraperService
      */
     private ?Collection $mergedData;
 
-    /**
-     * @var ParameterBagInterface
-     */
-    private ParameterBagInterface $parameters;
-
-    /**
-     * @var DenormalizerInterface
-     */
-    private DenormalizerInterface $denormalizer;
-
-    /**
-     * @var RawProductRepository
-     */
-    private RawProductRepository $rawProductRepository;
-
-    private SellerRepository $sellerRepository;
-
-    /**
-     * @param  ParameterBagInterface   $parameters
-     * @param  DenormalizerInterface   $denormalizer
-     * @param  RawProductRepository    $rawProductRepository
-     */
     public function __construct(
-        ParameterBagInterface $parameters,
-        DenormalizerInterface $denormalizer,
-        RawProductRepository $rawProductRepository,
-        SellerRepository $sellerRepository
+        private ParameterBagInterface $parameters,
+        private DenormalizerInterface $denormalizer,
+        private RawProductRepository $rawProductRepository,
+        private SellerRepository $sellerRepository,
+        private SerializerInterface $serializer
     ) {
-        $this->parameters = $parameters;
-        $this->denormalizer = $denormalizer;
         $this->mergedData = new ArrayCollection();
-        $this->rawProductRepository = $rawProductRepository;
-        $this->sellerRepository = $sellerRepository;
     }
-
 
     /**
      * @return Collection
      */
     public function getNationPhotoData(): Collection
     {
-
         $pageCount = 1;
         $data = new ArrayCollection();
         while ($this->nationPhotoFetchPage($pageCount)) {
@@ -97,12 +71,10 @@ class ScraperService
      */
     public function getStaticData(string $seller): Collection
     {
-        $data = $this->rawProductRepository->findAllToArray();
-        $splittedData = new ArrayCollection();
-        //dd($data);
+        $data = $this->rawProductRepository->findBy(['seller' => $seller]);
+        $splittedData = new ArrayCollection();;
         foreach ($data as $item) {
-            //$splittedItem = $this->splitReferences($dto);
-            $splittedData->add($item);
+            $splittedData->add($this->serializer->normalize($item));
         }
         return $splittedData;
     }
@@ -111,12 +83,10 @@ class ScraperService
     private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new HttpBrowser();
-
         $crawler = $client->request('GET', $this->parameters->get('nation_photo_url') . '?page=' . $page);
 
         $data = $crawler->filter('.product-miniature')->each(
             function ($node) {
-
                 $productName =  $node->filter('h3')->text();
                 $productPrice = str_replace(',', '.', $node->filter('.price')->text());
                 $isAvailable = empty($node->filter('.product-flags')->text());

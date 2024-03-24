@@ -1,6 +1,6 @@
 <turbo-stream action='update' target='item_details'>
 	<template>
-		<h2>{{item.name}}</h2>
+		<h2>{{item.brand ~ ' ' ~ item.name}}</h2>
 		<table class="table">
 			<thead>
 				<th class='text-center'>Seller</th>
@@ -22,13 +22,13 @@
 					</th>
 					<td class='text-center'>
 					{% for s in item.prices %}
-						{% if item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
+						{# {% if item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
 							<span style="color:#1631f7;; font-size: 20px;">=</span><br>
 						{% elseif item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
 							<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i><br>
 						{% else %}
 							<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i><br>
-						{% endif %}
+						{% endif %} #}
 						{% endfor %}
 					</td>
 					<td class='text-center align-middle'>

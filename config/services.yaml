@@ -8,6 +8,14 @@ parameters:
     labo_argentique_url: 'https://labo-argentique.com/10-pellicule-photo'
     wiki_filmstock_url: 'https://en.m.wikipedia.org/wiki/List_of_photographic_films'
 
+    TNTSearch:
+        driver: 'mysql'
+        host: '%env(DB_HOST)%'
+        database: '%env(DB_NAME)%'
+        username: '%env(DB_USER)%'
+        password: '%env(DB_PASSWORD)%'
+        storage: './var/tntsearch/'
+
 services:
     # default configuration for services in *this* file
     _defaults:

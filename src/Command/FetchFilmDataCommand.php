@@ -2,7 +2,6 @@
 
 namespace App\Command;
 
-use Fuse\Fuse;
 use App\Entity\Price;
 use App\Service\ProductService;
 use App\Service\ScraperService;
@@ -17,7 +16,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
+use TeamTNT\TNTSearch\TNTSearch;
 
 #[AsCommand(
     name: 'fetch:filmdata',
@@ -25,11 +26,6 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 )]
 class FetchFilmDataCommand extends Command
 {
-    /**
-     * @param  EntityManagerInterface $em
-     * @param  ScraperService         $scraperService
-     * @param  ProductService         $productService
-     */
     public function __construct(
         private EntityManagerInterface $em,
         private ScraperService $scraperService,
@@ -37,7 +33,8 @@ class FetchFilmDataCommand extends Command
         private ProductRepository $productRepository,
         private PriceRepository $priceRepository,
         private SellerRepository $sellerRepository,
-        private DenormalizerInterface $denormalizer
+        private DenormalizerInterface $denormalizer,
+        private ParameterBagInterface $parameters
     ) {
         parent::__construct();
     }
@@ -67,42 +64,43 @@ class FetchFilmDataCommand extends Command
         $io->writeln('Fetching data from ' . $sourceLabel . ' ...');
         $progressBar = new ProgressBar($output);
 
+        $data = [];
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-            //$data = $this->scraperService->getNationPhotoData();
-            $data = $this->scraperService->getStaticData('Nation Photo');
-            //$this->addFromSource($data, $progressBar);
+            $data = array_merge($data, $this->scraperService->getStaticData('Nation Photo')->toArray());
         }
 
         if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
-            // $data = $this->scraperService->getLaboArgentiqueData();
-            $data = $this->scraperService->getStaticData('Labo Argentique');
-            $referenceStock = $this->productRepository->findAllToArray();
-            $fuse = new Fuse($referenceStock, [
-                'keys' => ['brand', 'name', 'format'],
-                'includeScore' => true,
-                'threshold' => 1,
-                //'minMatchCharLength' => 5
-
-            ]);
-
-            $results = [];
-            foreach ($data as $item) {
-                $price = $this->denormalizer->denormalize($item, Price::class);
-                $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
-                $splittedItem = $this->scraperService->splitReferences($item['name']);
-
-                if (count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0) {
-                    $match = $fuse->search($splittedItem->getBrand() . ' ' . $splittedItem->getName() . ' ' . $splittedItem->getIso());
-                    if ($match[0]) {
-                        $product = $this->productRepository->findOneById($match[0]['item']['id']);
-                        $price->setProduct($product);   
-                    }
-                }
-                $price->setSpool(false);
-                $results[] = $price;
-            }
-            $this->addFromSource($results, $progressBar);
+            $data = array_merge($data, $this->scraperService->getStaticData('Labo Argentique')->toArray());
         }
+
+        $tnt = new TNTSearch();
+        $tnt->loadConfig($this->parameters->get('TNTSearch'));
+        $tnt->selectIndex("analog_finder.index");
+
+        $results = [];
+        $resultsDebug = [];
+        foreach ($data as $item) {
+            $price = $this->denormalizer->denormalize($item, Price::class);
+            $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
+            $splittedItem = $this->scraperService->splitReferences($item['name']);
+
+            if (count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0) {
+                $match = $tnt->search($price->getLabel(), 5);
+                if (!empty($match) && !empty($match['ids'])) {
+                    $product = $this->productRepository->findOneById($match['ids'][0]);
+                    $price->setProduct($product);
+
+                    $resultsDebug[] = [
+                        'stock' =>  $product->getBrand() . ' ' . $product->getName(),
+                        'score' => $match['docScores'][$product->getId()]
+                    ];
+                }
+            }
+            $price->setSpool(false);
+            $results[] = $price;
+        }
+
+        $this->addFromSource($results, $progressBar);
 
         $progressBar->finish();
         $io->writeln(' - Completed !');
@@ -112,7 +110,6 @@ class FetchFilmDataCommand extends Command
 
     private function addFromSource(array $data, ProgressBar $progressBar): void
     {
-        // $this->productService->mergeAndRemoveDuplicateReferences($data);
         $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
         $progressBar->start();
         foreach ($data as $item) {
