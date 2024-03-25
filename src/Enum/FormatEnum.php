@@ -4,7 +4,8 @@ namespace App\Enum;
 
 enum FormatEnum: string
 {
-    case FORMAT_35 = '35';
+    case FORMAT_135 = '135';
+    case FORMAT_35MM = '35MM';
     case FORMAT_110 = '110';
     case FORMAT_120 = '120';
     case FORMAT_127 = '127';
@@ -13,8 +14,8 @@ enum FormatEnum: string
     case FORMAT_8_10 = '8x10"';
     case FORMAT_SHEETFILM = 'Sheet film';
     case FORMAT_POLA = '107x88mm';
-    case FORMAT_INSTAX_MINI = '46x62mm';
-    case FORMAT_INSTAX_WIDE = '99×62mm';
+    case FORMAT_INSTAX_MINI = '46mmx62mm';
+    case FORMAT_INSTAX_WIDE = '99mm×62mm';
 
     /**
      * @return array<string>

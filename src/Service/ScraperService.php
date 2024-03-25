@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Dto\StockDto;
 use App\Entity\Price;
 use App\Entity\Product;
 use App\Enum\BrandEnum;
@@ -79,7 +80,7 @@ class ScraperService
         return $splittedData;
     }
 
-    
+
     private function nationPhotoFetchPage(int $page = 1): array
     {
         $client = new HttpBrowser();
@@ -99,9 +100,9 @@ class ScraperService
                     'product_url' => $productUrl,
                     'seller' => $this->sellerRepository->findOneByName('Nation Photo')
                 );
-                 $price = $this->denormalizer->denormalize($item, Price::class);
-                 $price->setSeller($item['seller']);
-                 return $price;
+                $price = $this->denormalizer->denormalize($item, Price::class);
+                $price->setSeller($item['seller']);
+                return $price;
             }
         );
         return $data;
@@ -145,17 +146,14 @@ class ScraperService
         return $this->mergedData;
     }
 
-    /**
-     * @param  Product $item
-     * @return Product
-     */
-    public function splitReferences(string $itemName): Product
+    
+    public function splitReferences(string $itemName): StockDto
     {
-        $product = new Product();
+        $stock = new StockDto();
         foreach (BrandEnum::cases() as $brand) {
             preg_match('/' . $brand->value . ' /', $itemName, $matches);
             if (!empty($matches)) {
-                $product->setBrand(trim($matches[0]));
+                $stock->setBrand(trim($matches[0]));
                 $itemName = str_replace($matches[0], '', $itemName);
             }
         }
@@ -163,7 +161,12 @@ class ScraperService
         foreach (FormatEnum::cases() as $format) {
             preg_match('/' . addslashes($format->value) . '/i', $itemName, $matches);
             if (!empty($matches)) {
-                $product->setFormat(trim($matches[0]));
+                $format = in_array($matches[0], [
+                    constant('App\Enum\FormatEnum::FORMAT_135')->value,
+                    constant('App\Enum\FormatEnum::FORMAT_35MM')->value
+                ]) ? '135' : $matches[0];
+
+                $stock->setFormat(trim($format));
                 $itemName = str_replace($matches[0], '', $itemName);
             }
         }
@@ -171,7 +174,7 @@ class ScraperService
         foreach (PosesEnum::cases() as $poses) {
             preg_match('/' . $poses->value . '/', $itemName, $matches);
             if (!empty($matches)) {
-                $product->setPoses(trim($matches[0]));
+                $stock->setPoses(trim($matches[0]));
                 $itemName = str_replace($matches[0], '', $itemName);
             }
         }
@@ -179,16 +182,25 @@ class ScraperService
         foreach (SensibilityEnum::cases() as $iso) {
             preg_match('/' . $iso->value . ' /', $itemName, $matches);
             if (!empty($matches)) {
-                $product->setIso(trim($matches[0]));
+                $stock->setIso(trim($matches[0]));
                 $itemName = str_replace($matches[0], '', $itemName);
             }
         }
 
-         $product->setName($itemName);
-        return $product;
-    }
+        $quantityTokens = ['X', 'X ', 'PACK DE', 'VUES', 'PLANS-FILMS'];
+        $lengthToken = ['30,5M', '17M'];
+        foreach ($quantityTokens as $token) {
+            preg_match('/(?:\b'. $token.'\s)?(\d+)|(?:\d+)(?=\s*'.$token.')/', $itemName, $matches);
+            if (!empty($matches)) {
+                $stock->setQuantity(trim($matches[1]));
+                $itemName = str_replace($matches[0], '', $itemName);
+            }
+        }
+        
 
-    
+        $stock->setName($itemName);
+        return $stock;
+    }
 
     /**
      * @param  Collection $data
