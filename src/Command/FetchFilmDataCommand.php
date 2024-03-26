@@ -89,9 +89,14 @@ class FetchFilmDataCommand extends Command
                 if (!empty($match) && !empty($match['ids'])) {
                     $product = $this->productRepository->findOneById($match['ids'][0]);
                     $price->setProduct($product)
-                    ->setFormat($splittedItem->getFormat())
-                    ->setPoses($splittedItem->getPoses())
-                    ->setQuantity($splittedItem->getQuantity());
+                        ->setFormat($splittedItem->getFormat())
+                        ->setPoses($splittedItem->getPoses())
+                        ->setQuantity($splittedItem->getQuantity())
+                        ->setSpool($splittedItem->getSpool());
+
+                    if($splittedItem->getSpool()) {
+                        $price->setSpoolLength(floatval(str_replace(',', '.', $splittedItem->getSpoolLength())));
+                    }
 
                     $resultsDebug[] = [
                         'stock' =>  $product->getBrand() . ' ' . $product->getName(),
@@ -99,7 +104,6 @@ class FetchFilmDataCommand extends Command
                     ];
                 }
             }
-            $price->setSpool(false);
             $results[] = $price;
         }
 

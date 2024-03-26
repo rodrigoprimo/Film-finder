@@ -146,7 +146,7 @@ class ScraperService
         return $this->mergedData;
     }
 
-    
+
     public function splitReferences(string $itemName): StockDto
     {
         $stock = new StockDto();
@@ -187,17 +187,27 @@ class ScraperService
             }
         }
 
-        $quantityTokens = ['X', 'X ', 'PACK DE', 'VUES', 'PLANS-FILMS'];
-        $lengthToken = ['30,5M', '17M'];
-        foreach ($quantityTokens as $token) {
-            preg_match('/(?:\b'. $token.'\s)?(\d+)|(?:\d+)(?=\s*'.$token.')/', $itemName, $matches);
-            if (!empty($matches)) {
-                $stock->setQuantity(trim($matches[1]));
-                $itemName = str_replace($matches[0], '', $itemName);
-            }
-        }
-        
+        $prefixquantityTokens = ['X', 'PACK DE'];
+        $suffixQuantityTokens = ['VUES', 'PLANS-FILMS', 'ROULEAUX', 'FILMS'];
 
+        preg_match('/(30(,|.)5)|17/', $itemName, $matches);
+        if (!empty($matches)) {
+            $stock->setSpoolLength(trim($matches[0]));
+            $stock->setSpool(true);
+            $itemName = str_replace($matches[0], '', $itemName);
+        }
+
+        preg_match('/(?<!\S)(?:' . implode('|', $prefixquantityTokens) . ')\s?(\d+)/i', $itemName, $matches);
+        if (!empty($matches)) {
+            $stock->setQuantity(trim($matches[1]));
+            $itemName = str_replace($matches[0], '', $itemName);
+        }
+
+        preg_match('/(\d+)\s(?:' . implode('|', $suffixQuantityTokens) . ')/i', $itemName, $matches);
+        if (!empty($matches)) {
+            $stock->setQuantity(trim($matches[1]));
+            $itemName = str_replace($matches[0], '', $itemName);
+        }
         $stock->setName($itemName);
         return $stock;
     }

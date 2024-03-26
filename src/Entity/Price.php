@@ -42,7 +42,7 @@ class Price
     private ?int $quantity = null;
 
     #[ORM\Column]
-    private ?bool $spool = null;
+    private bool $spool = false;
 
     #[ORM\Column(nullable: true)]
     private ?float $spoolLength = null;
