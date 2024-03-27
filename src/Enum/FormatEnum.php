@@ -15,7 +15,7 @@ enum FormatEnum: string
     case FORMAT_SHEETFILM = 'Sheet film';
     case FORMAT_POLA = '107x88mm';
     case FORMAT_INSTAX_MINI = '46mmx62mm';
-    case FORMAT_INSTAX_WIDE = '99mm×62mm';
+    case FORMAT_INSTAX_WIDE = '99mmx62mm';
 
     /**
      * @return array<string>
