@@ -161,10 +161,7 @@ class ScraperService
         foreach (FormatEnum::cases() as $format) {
             preg_match('/' . addslashes($format->value) . '/i', $itemName, $matches);
             if (!empty($matches)) {
-                $format = in_array($matches[0], [
-                    constant('App\Enum\FormatEnum::FORMAT_135')->value,
-                    constant('App\Enum\FormatEnum::FORMAT_35MM')->value
-                ]) ? '135' : $matches[0];
+                $format = in_array($matches[0], ['135', '35mm']) ? '135' : $matches[0];
 
                 $stock->setFormat(trim($format));
                 $itemName = str_replace($matches[0], '', $itemName);

@@ -5,7 +5,6 @@ namespace App\Enum;
 enum FormatEnum: string
 {
     case FORMAT_135 = '135';
-    case FORMAT_35MM = '35MM';
     case FORMAT_110 = '110';
     case FORMAT_120 = '120';
     case FORMAT_127 = '127';

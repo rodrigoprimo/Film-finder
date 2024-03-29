@@ -1,58 +1,52 @@
 <turbo-stream action='update' target='item_details'>
 	<template>
-		<h2>{{item.brand ~ ' ' ~ item.name}}</h2>
+		<h2>{{ stockName }}</h2>
 		<table class="table">
 			<thead>
+				<th class='text-center'>Format</th>
 				<th class='text-center'>Seller</th>
+				<th class='text-center'>Label</th>
 				<th class='text-center'>Evolution</th>
 				<th class='text-center'>Price</th>
-				<th class='text-center'>
-					Available
-				</th>
-				<th class='text-center'></th>
+				<th class='text-center'>Available</th>
 				<th class='text-center'>Last Update</th>
 			</thead>
 			<tbody>
-				<tr>
-					<th class='text-center align-middle'>
-						{% for s in item.prices %}
-							<a href="{{s.seller.url}}" target="_blank">
-								<span class="badge text-bg-warning">{{s.seller.name}}</span><br></a>
+				{% for key, format in prices %}
+					{% set formatRowSpan = 1 %}
+					{% for parent in loop.parent['prices'][key] %}
+						{% set formatRowSpan = formatRowSpan + (parent|length + 1) %}
+					{% endfor %}
+					<tr class='format text-center'>
+						<td rowspan="{{formatRowSpan > 2 ? formatRowSpan : 2 }}">{{key}}</td>
+					</tr>
+					{% for key, seller in format %}
+						<tr class='seller text-center'>
+							<td rowspan="{{seller|length + 1 }}">
+								<a>
+									<span class="badge text-bg-warning">{{key}}</span>
+								</a>
+							</td>
+						</tr>
+						{% for item in seller %}
+							<tr class='text-center'>
+								<td>
+									<a href="{{item.productUrl}}" target="_blank">{{item.label}}</a>
+								</td>
+								<td>
+									<span style="color:#1631f7; font-size: 20px;">=</span><br>
+									<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i><br>
+									<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i><br>
+								</td>
+								<td>{{item.currentPrice}}</td>
+								<td>
+									<i class="bi bi-circle-fill" style="color:{{ item.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
+								</td>
+								<th class='text-center text-muted date-small align-middle'>{{item.product.updatedAt|date('d/m/Y H:i:s')}}</th>
+							</tr>
 						{% endfor %}
-					</th>
-					<td class='text-center'>
-					{% for s in item.prices %}
-						{# {% if item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
-							<span style="color:#1631f7;; font-size: 20px;">=</span><br>
-						{% elseif item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
-							<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i><br>
-						{% else %}
-							<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i><br>
-						{% endif %} #}
-						{% endfor %}
-					</td>
-					<td class='text-center align-middle'>
-						{% for p in item.prices %}
-							{{ p.currentPrice }}
-							€
-							<br>
-						{% endfor %}
-					</td>
-					<td class='text-center align-middle'>
-						{% for p in item.prices %}
-							<i class="bi bi-circle-fill" style="color:{{ p.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
-							<br>
-						{% endfor %}
-					</td>
-					<th class="text-center align-middle">
-						{% for item in item.prices %}
-								<a href="{{item.productUrl}}" target='_blank'>
-									<span class="badge text-bg-light">Voir</span>
-								</a><br>
-						{% endfor %}
-					</th>
-					<th class='text-center text-muted date-small align-middle'>{{item.updatedAt|date('d/m/Y H:i:s')}}</th>
-				</tr>
+					{% endfor %}
+				{% endfor %}
 			</tbody>
 		</table>
 	</template>

@@ -35,7 +35,7 @@ class Product
     private ?string $poses = null;
 
     #[SerializedName('make')]
-    #[ORM\Column(length: 255, nullable:true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $brand = null;
 
     #[ORM\Column]
@@ -58,16 +58,15 @@ class Product
 
     #[ORM\ManyToMany(targetEntity: PriceHistory::class, mappedBy: 'product')]
     private Collection $priceHistories;
-  
 
-     public function __construct(
-        )
+
+    public function __construct()
     {
         $this->prices = new ArrayCollection();
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = new DateTimeImmutable();
         $this->priceHistories = new ArrayCollection();
-    } 
+    }
 
     public function getId(): ?int
     {
@@ -262,5 +261,10 @@ class Product
         }
 
         return $this;
+    }
+
+    public function getFullName()
+    {
+        return $this->getBrand() . ' ' . $this->getName();
     }
 }

@@ -22,7 +22,7 @@
 					{% for item in pagination %}
 						<tr>
 							<th class='align-middle'>
-								<a href="{{path('app_item_details', {id: item.id})}}" class='product-name'>{{item.brand ~ ' '~ item.name}}</a>
+								<a href="{{path('app_item_details', {stock: item.id})}}" class='product-name'>{{item.brand ~ ' '~ item.name}}</a>
 							</th>
 							<th class='text-center align-middle'>	
 								{% set seller_label = item.prices|length > 1 ? 'sellers' : 'seller' %}
