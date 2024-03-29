@@ -17,11 +17,11 @@
 					{% for parent in loop.parent['prices'][key] %}
 						{% set formatRowSpan = formatRowSpan + (parent|length + 1) %}
 					{% endfor %}
-					<tr class='format text-center'>
+					<tr class='text-center align-middle'>
 						<td rowspan="{{formatRowSpan > 2 ? formatRowSpan : 2 }}">{{key}}</td>
 					</tr>
 					{% for key, seller in format %}
-						<tr class='seller text-center'>
+						<tr class='text-center align-middle'>
 							<td rowspan="{{seller|length + 1 }}">
 								<a>
 									<span class="badge text-bg-warning">{{key}}</span>
@@ -29,16 +29,16 @@
 							</td>
 						</tr>
 						{% for item in seller %}
-							<tr class='text-center'>
+							<tr class='text-center align-middle'>
 								<td>
 									<a href="{{item.productUrl}}" target="_blank">{{item.label}}</a>
 								</td>
 								<td>
 									<span style="color:#1631f7; font-size: 20px;">=</span><br>
-									<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i><br>
-									<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i><br>
+									{# <i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i><br>
+									<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i><br> #}
 								</td>
-								<td>{{item.currentPrice}}</td>
+								<td>{{item.currentPrice}}€</td>
 								<td>
 									<i class="bi bi-circle-fill" style="color:{{ item.isAvailable ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
 								</td>

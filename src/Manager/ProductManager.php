@@ -47,12 +47,4 @@ class ProductManager implements ProductManagerInterface
     {
         return $this->productRepository->findWithFilters($dto);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    public function findByReference($dto): ?Collection
-    {
-        return $this->productRepository->findByReference($dto);
-    }
 }

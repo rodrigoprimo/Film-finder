@@ -26,7 +26,7 @@
 							</th>
 							<th class='text-center align-middle'>	
 								{% set seller_label = item.prices|length > 1 ? 'sellers' : 'seller' %}
-								<span class="badge text-bg-warning seller-count">{{item.prices|length ~ ' ' ~ seller_label}}</span>
+								<span class="badge text-bg-warning seller-count">{{ item.prices|unique_sellers_count ~ ' ' ~ seller_label}}</span>
 							</th>
 							<td class='text-center align-middle'>
 								{# {% if item.prices is not empty and item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}

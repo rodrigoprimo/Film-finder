@@ -25,7 +25,5 @@ interface ProductManagerInterface {
      * @return Collection
      */
     public function findWithFilters(FilterDto $dto): Collection;
-
-    public function findByReference($dto): ?Collection;
 }
 
