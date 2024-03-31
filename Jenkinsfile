@@ -1,6 +1,6 @@
 /* Requires the Docker Pipeline plugin */
 pipeline {
-    agent { any { image 'php:8.3.4-alpine3.19' } }
+    agent { docker { image 'film-finder-php' } }
     stages {
         stage('build') {
             steps {
