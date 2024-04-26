@@ -1,6 +1,6 @@
 import-db: ## Create a fresh database and fetch data
-	php bin/console d:d:d -f 
-	php bin/console d:d:c 
+	php bin/console d:d:d -f --if-exists
+	php bin/console d:d:c --if-not-exists 
 	php bin/console d:m:m -n
 	php bin/console d:f:l --group=seller --group=raw_product -n
 	php bin/console fetch:filmdata
