@@ -11,7 +11,6 @@
         "doctrine/doctrine-bundle": "^2.7",
         "doctrine/doctrine-migrations-bundle": "^3.2",
         "doctrine/orm": "^2.13",
-        "fabpot/goutte": "^4.0",
         "fakerphp/faker": "^1.20",
         "knplabs/knp-paginator-bundle": "^5.9",
         "phpdocumentor/reflection-docblock": "^5.3",
@@ -47,6 +46,7 @@
         "symfony/web-link": "6.4.*",
         "symfony/webpack-encore-bundle": "^1.15",
         "symfony/yaml": "6.4.*",
+        "teamtnt/tntsearch": "^4.2",
         "twig/extra-bundle": "^2.12|^3.0",
         "twig/twig": "^2.12|^3.0"
     },

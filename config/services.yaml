@@ -6,6 +6,15 @@
 parameters:
     nation_photo_url: 'https://www.nationphoto.com/fr/132-films-135'
     labo_argentique_url: 'https://labo-argentique.com/10-pellicule-photo'
+    wiki_filmstock_url: 'https://en.m.wikipedia.org/wiki/List_of_photographic_films'
+
+    TNTSearch:
+        driver: 'mysql'
+        host: '%env(DB_HOST)%'
+        database: '%env(DB_NAME)%'
+        username: '%env(DB_USER)%'
+        password: '%env(DB_PASSWORD)%'
+        storage: './var/tntsearch/'
 
 services:
     # default configuration for services in *this* file
@@ -24,7 +33,3 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
-    
-    App\Service\ScraperService:
-        arguments:
-            $productTransformer:  '@App\DataTransformer\ProductToDtoTransformer'

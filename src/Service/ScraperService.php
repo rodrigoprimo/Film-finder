@@ -2,19 +2,22 @@
 
 namespace App\Service;
 
-use Goutte\Client;
-use App\Dto\ProductDto;
+use App\Dto\StockDto;
+use App\Entity\Price;
+use App\Entity\Product;
 use App\Enum\BrandEnum;
 use App\Enum\PosesEnum;
 use App\Enum\FormatEnum;
 use App\Helper\StringHelper;
 use App\Enum\SensibilityEnum;
 use App\Repository\RawProductRepository;
+use App\Repository\SellerRepository;
 use Doctrine\Common\Collections\Collection;
-use App\DataTransformer\ProductToDtoTransformer;
+use Symfony\Component\BrowserKit\HttpBrowser;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Serializer\SerializerInterface;
 
 class ScraperService
 {
@@ -23,52 +26,21 @@ class ScraperService
      */
     private ?Collection $mergedData;
 
-    /**
-     * @var ParameterBagInterface
-     */
-    private ParameterBagInterface $parameters;
-
-    /**
-     * @var DenormalizerInterface
-     */
-    private DenormalizerInterface $denormalizer;
-
-    /**
-     * @var RawProductRepository
-     */
-    private RawProductRepository $rawProductRepository;
-
-    /**
-     * @var ProductToDtoTransformer
-     */
-    private ProductToDtoTransformer $productTransformer;
-
-    /**
-     * @param  ParameterBagInterface   $parameters
-     * @param  DenormalizerInterface   $denormalizer
-     * @param  RawProductRepository    $rawProductRepository
-     * @param  ProductToDtoTransformer $productTransformer
-     */
     public function __construct(
-        ParameterBagInterface $parameters,
-        DenormalizerInterface $denormalizer,
-        RawProductRepository $rawProductRepository,
-        ProductToDtoTransformer $productTransformer
+        private ParameterBagInterface $parameters,
+        private DenormalizerInterface $denormalizer,
+        private RawProductRepository $rawProductRepository,
+        private SellerRepository $sellerRepository,
+        private SerializerInterface $serializer
     ) {
-        $this->parameters = $parameters;
-        $this->denormalizer = $denormalizer;
         $this->mergedData = new ArrayCollection();
-        $this->rawProductRepository = $rawProductRepository;
-        $this->productTransformer = $productTransformer;
     }
-
 
     /**
      * @return Collection
      */
     public function getNationPhotoData(): Collection
     {
-
         $pageCount = 1;
         $data = new ArrayCollection();
         while ($this->nationPhotoFetchPage($pageCount)) {
@@ -100,29 +72,22 @@ class ScraperService
      */
     public function getStaticData(string $seller): Collection
     {
-        $data = $this->rawProductRepository->findBySeller($seller);
-        $splittedData = new ArrayCollection();
+        $data = $this->rawProductRepository->findBy(['seller' => $seller]);
+        $splittedData = new ArrayCollection();;
         foreach ($data as $item) {
-            $dto = $this->productTransformer->transform($item);
-            $splittedItem = $this->splitReferences($dto);
-            $splittedData->add($splittedItem);
+            $splittedData->add($this->serializer->normalize($item));
         }
         return $splittedData;
     }
 
-    /**
-     * @param  integer $page
-     * @return ProductDto[]
-     */
+
     private function nationPhotoFetchPage(int $page = 1): array
     {
-        $client = new Client();
-
+        $client = new HttpBrowser();
         $crawler = $client->request('GET', $this->parameters->get('nation_photo_url') . '?page=' . $page);
 
         $data = $crawler->filter('.product-miniature')->each(
             function ($node) {
-
                 $productName =  $node->filter('h3')->text();
                 $productPrice = str_replace(',', '.', $node->filter('.price')->text());
                 $isAvailable = empty($node->filter('.product-flags')->text());
@@ -133,9 +98,11 @@ class ScraperService
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl,
-                    'seller' => 'Nation Photo'
+                    'seller' => $this->sellerRepository->findOneByName('Nation Photo')
                 );
-                return  $this->denormalizer->denormalize($item, ProductDto::class);
+                $price = $this->denormalizer->denormalize($item, Price::class);
+                $price->setSeller($item['seller']);
+                return $price;
             }
         );
         return $data;
@@ -143,11 +110,11 @@ class ScraperService
 
     /**
      * @param  integer $page
-     * @return ProductDto[]
+     * @return Product[]
      */
     public function laboArgentiqueFetchPage(int $page = 1): array
     {
-        $client = new Client();
+        $client = new HttpBrowser();
         $crawler = $client->request('GET', $this->parameters->get('labo_argentique_url') . '?page=' . $page);
         $data = $crawler->filter('.product-miniature')->each(
             function ($node) {
@@ -161,9 +128,11 @@ class ScraperService
                     'price' => floatval($productPrice),
                     'is_available' => $isAvailable,
                     'product_url' => $productUrl,
-                    'seller' => 'Labo Argentique'
+                    'seller' => $this->sellerRepository->findOneByName('Labo Argentique')
                 );
-                return  $this->denormalizer->denormalize($item, ProductDto::class);
+                $price = $this->denormalizer->denormalize($item, Price::class);
+                $price->setSeller($item['seller']);
+                return $price;
             }
         );
         return $data;
@@ -177,61 +146,67 @@ class ScraperService
         return $this->mergedData;
     }
 
-    /**
-     * @param  ProductDto $item
-     * @return ProductDto
-     */
-    private function splitReferences(ProductDto $item): ProductDto
+
+    public function splitReferences(string $itemName): StockDto
     {
-        $itemReference = $item->getName();
+        $stock = new StockDto();
         foreach (BrandEnum::cases() as $brand) {
-            preg_match('/' . $brand->value . ' /', $item->getName(), $matches);
+            preg_match('/' . $brand->value . ' /', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setBrand(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $stock->setBrand(trim($matches[0]));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
 
         foreach (FormatEnum::cases() as $format) {
-            preg_match('/' . $format->value . '/', $item->getName(), $matches);
+            preg_match('/' . addslashes($format->value) . '/i', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setFormat(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $format = in_array($matches[0], ['135', '35mm']) ? '135' : $matches[0];
+
+                $stock->setFormat(trim($format));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
 
         foreach (PosesEnum::cases() as $poses) {
-            preg_match('/' . $poses->value . '/', $item->getName(), $matches);
+            preg_match('/' . $poses->value . '/', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setPoses(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $stock->setPoses(trim($matches[0]));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
 
-        foreach (SensibilityEnum::cases() as $sensibility) {
-            preg_match('/' . $sensibility->value . ' /', $item->getName(), $matches);
+        foreach (SensibilityEnum::cases() as $iso) {
+            preg_match('/' . $iso->value . ' /', $itemName, $matches);
             if (!empty($matches)) {
-                $item->setSensibility(trim($matches[0]));
-                $itemReference = str_replace($matches[0], '', $itemReference);
+                $stock->setIso(trim($matches[0]));
+                $itemName = str_replace($matches[0], '', $itemName);
             }
         }
-        $item->setReference(StringHelper::formatProductReference($itemReference));
-        return $item;
-    }
 
-    /**
-     * @param  Collection $data
-     * @return void
-     * @phpstan-ignore-next-line
-     */
-    private function addToMergedData(Collection $data): void
-    {
-        foreach ($data as $page) {
-            foreach ($page as $item) {
-                $this->splitReferences($item);
-                $this->mergedData->add($item);
-            }
+        $prefixquantityTokens = ['X', 'PACK DE'];
+        $suffixQuantityTokens = ['VUES', 'PLANS-FILMS', 'ROULEAUX', 'FILMS'];
+
+        preg_match('/(30(,|.)5)|17/', $itemName, $matches);
+        if (!empty($matches)) {
+            $stock->setSpoolLength(trim($matches[0]));
+            $stock->setSpool(true);
+            $itemName = str_replace($matches[0], '', $itemName);
         }
+
+        preg_match('/(?<!\S)(?:' . implode('|', $prefixquantityTokens) . ')\s?(\d+)/i', $itemName, $matches);
+        if (!empty($matches)) {
+            $stock->setQuantity(trim($matches[1]));
+            $itemName = str_replace($matches[0], '', $itemName);
+        }
+
+        preg_match('/(\d+)\s(?:' . implode('|', $suffixQuantityTokens) . ')/i', $itemName, $matches);
+        if (!empty($matches)) {
+            $stock->setQuantity(trim($matches[1]));
+            $itemName = str_replace($matches[0], '', $itemName);
+        }
+        $stock->setName($itemName);
+        return $stock;
     }
 
     /**
@@ -243,7 +218,7 @@ class ScraperService
         $mergedData = new ArrayCollection();
         foreach ($data as $page) {
             foreach ($page as $item) {
-                $this->splitReferences($item);
+                $this->splitReferences($item->getLabel());
                 $mergedData->add($item);
             }
         }

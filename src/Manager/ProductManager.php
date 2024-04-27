@@ -3,7 +3,6 @@
 namespace App\Manager;
 
 use App\Dto\FilterDto;
-use App\Dto\ProductDto;
 use App\Entity\Product;
 use App\Repository\ProductRepository;
 use Doctrine\Common\Collections\Collection;
@@ -47,13 +46,5 @@ class ProductManager implements ProductManagerInterface
     public function findWithFilters(FilterDto $dto): Collection
     {
         return $this->productRepository->findWithFilters($dto);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public function findByReference(ProductDto $dto): ?Collection
-    {
-        return $this->productRepository->findByReference($dto);
     }
 }

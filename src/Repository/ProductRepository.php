@@ -3,13 +3,11 @@
 namespace App\Repository;
 
 use App\Dto\FilterDto;
-use App\Dto\ProductDto;
 use App\Entity\Product;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use PhpParser\ErrorHandler\Collecting;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -63,21 +61,15 @@ class ProductRepository extends ServiceEntityRepository
         }
 
         if (!empty($dto->sensibility)) {
-            $query->andWhere("p.sensibility = '$dto->sensibility'");
+            $query->andWhere("p.iso = '$dto->sensibility'");
         }
 
         if (!empty($dto->format)) {
-            $query->andWhere("p.format = '$dto->format'");
+            $query->andWhere("pr.format = '$dto->format'");
         }
 
         if (!empty($dto->brand)) {
             $query->andwhere("p.brand = '$dto->brand'");
-        }
-
-        if (!empty($dto->reference)) {
-            $reference = trim($dto->reference);
-            $query->andwhere("p.reference = :reference");
-            $query->setParameter('reference', $reference);
         }
 
         if (!empty($dto->poses)) {
@@ -88,32 +80,15 @@ class ProductRepository extends ServiceEntityRepository
             $query->orderBy("p.$dto->sort", $dto->direction);
         }
 
-
         return new ArrayCollection($query->getQuery()->getResult());
     }
 
-    /**
-     * @param  ProductDto      $dto
-     * @return Collection|null
-     */
-    public function findByReference(ProductDto $dto): ?Collection
+
+    public function findAllToArray(): array
     {
-        $query = $this->createQueryBuilder('p')
-            ->leftjoin('p.prices', 'pr')
-            ->leftJoin('pr.seller', 's')
-            ->andWhere('p.reference = :reference')
-            ->setParameter('reference', $dto->getReference())
-            ->andWhere('p.brand = :brand')
-            ->setParameter('brand', $dto->getBrand())
-            ->andWhere('p.format = :format')
-            ->setParameter('format', $dto->getFormat())
-            ->andWhere('p.poses = :poses')
-            ->setParameter('poses', $dto->getPoses())
-            ->andWhere('p.sensibility = :sensibility')
-            ->setParameter('sensibility', $dto->getSensibility())
-            ->andWhere('s.name != :seller')
-            ->setParameter('seller', $dto->getSeller());
-        return new ArrayCollection($query->getQuery()->getResult());
+        return $this->createQueryBuilder('p')
+            ->getQuery()
+            ->getArrayResult();
     }
 
     //    /**

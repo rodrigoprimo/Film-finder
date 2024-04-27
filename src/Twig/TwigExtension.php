@@ -19,6 +19,7 @@ class TwigExtension extends AbstractExtension
             // parameter: ['is_safe' => ['html']]
             // Reference: https://twig.symfony.com/doc/3.x/advanced.html#automatic-escaping
             new TwigFilter('is_available', [$this, 'isAvailable']),
+            new TwigFilter('unique_sellers_count', [$this, 'getUniqueSellersCount'])
         ];
     }
 
@@ -54,10 +55,22 @@ class TwigExtension extends AbstractExtension
      */
     public function isAvailable(Collection $prices): bool
     {
-        $availableItem = array();
+        $availableItem = [];
         foreach ($prices as $price) {
             $availableItem[] = $price->isAvailable();
         }
         return in_array(true, $availableItem);
+    }
+
+    public function getUniqueSellersCount(Collection $prices)
+    {
+        $uniqueSellers = [];
+        foreach ($prices as $price) {
+            $sellerName = $price->getSeller()->getName();
+            if (!in_array($sellerName, $uniqueSellers)) {
+                $uniqueSellers[] = $sellerName;
+            }
+        }
+        return count($uniqueSellers);
     }
 }

@@ -39,6 +39,12 @@ class RawProductRepository extends ServiceEntityRepository
         }
     }
 
+    public function findAllToArray(): array{
+        return $this->createQueryBuilder('rp')
+        ->getQuery()
+        ->getArrayResult();
+    }
+
 //    /**
 //     * @return RawProduct[] Returns an array of RawProduct objects
 //     */

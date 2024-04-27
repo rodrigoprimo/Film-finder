@@ -2,10 +2,13 @@
 
 namespace App\Command;
 
+use App\Entity\Price;
 use App\Service\ProductService;
 use App\Service\ScraperService;
+use App\Repository\PriceRepository;
+use App\Repository\SellerRepository;
+use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -13,6 +16,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
+use TeamTNT\TNTSearch\TNTSearch;
 
 #[AsCommand(
     name: 'fetch:filmdata',
@@ -20,35 +26,17 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class FetchFilmDataCommand extends Command
 {
-    /**
-     * @var EntityManagerInterface
-     */
-    private EntityManagerInterface $em;
-
-    /**
-     * @var ScraperService
-     */
-    private ScraperService $scraperService;
-
-    /**
-     * @var ProductService
-     */
-    private ProductService $productService;
-
-    /**
-     * @param  EntityManagerInterface $em
-     * @param  ScraperService         $scraperService
-     * @param  ProductService         $productService
-     */
     public function __construct(
-        EntityManagerInterface $em,
-        ScraperService $scraperService,
-        ProductService $productService
+        private EntityManagerInterface $em,
+        private ScraperService $scraperService,
+        private ProductService $productService,
+        private ProductRepository $productRepository,
+        private PriceRepository $priceRepository,
+        private SellerRepository $sellerRepository,
+        private DenormalizerInterface $denormalizer,
+        private ParameterBagInterface $parameters
     ) {
         parent::__construct();
-        $this->em = $em;
-        $this->scraperService = $scraperService;
-        $this->productService = $productService;
     }
 
     protected function configure(): void
@@ -76,17 +64,50 @@ class FetchFilmDataCommand extends Command
         $io->writeln('Fetching data from ' . $sourceLabel . ' ...');
         $progressBar = new ProgressBar($output);
 
+        $data = [];
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-            //$data = $this->scraperService->getNationPhotoData();
-             $data = $this->scraperService->getStaticData('Nation Photo');
-            $this->addFromSource($data, $progressBar);
+            $data = array_merge($data, $this->scraperService->getStaticData('Nation Photo')->toArray());
         }
 
         if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
-           // $data = $this->scraperService->getLaboArgentiqueData();
-            $data = $this->scraperService->getStaticData('Labo Argentique');
-            $this->addFromSource($data, $progressBar);
+            $data = array_merge($data, $this->scraperService->getStaticData('Labo Argentique')->toArray());
         }
+
+        $tnt = new TNTSearch();
+        $tnt->loadConfig($this->parameters->get('TNTSearch'));
+        $tnt->selectIndex("analog_finder.index");
+
+        $results = [];
+        $resultsDebug = [];
+        foreach ($data as $item) {
+            $price = $this->denormalizer->denormalize($item, Price::class);
+            $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
+            $splittedItem = $this->scraperService->splitReferences($item['name']);
+
+            if (count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0) {
+                $match = $tnt->search(strtolower($price->getLabel()), 5);
+                if (!empty($match) && !empty($match['ids'])) {
+                    $product = $this->productRepository->findOneById($match['ids'][0]);
+                    $price->setProduct($product)
+                        ->setFormat($splittedItem->getFormat())
+                        ->setPoses($splittedItem->getPoses())
+                        ->setQuantity($splittedItem->getQuantity())
+                        ->setSpool($splittedItem->getSpool());
+
+                    if($splittedItem->getSpool()) {
+                        $price->setSpoolLength(floatval(str_replace(',', '.', $splittedItem->getSpoolLength())));
+                    }
+
+                    $resultsDebug[] = [
+                        'stock' =>  $product->getBrand() . ' ' . $product->getName(),
+                        'score' => $match['docScores'][$product->getId()]
+                    ];
+                }
+            }
+            $results[] = $price;
+        }
+
+        $this->addFromSource($results, $progressBar);
 
         $progressBar->finish();
         $io->writeln(' - Completed !');
@@ -94,18 +115,13 @@ class FetchFilmDataCommand extends Command
         return Command::SUCCESS;
     }
 
-    /**
-     * @param  Collection  $data
-     * @param  ProgressBar $progressBar
-     * @return void
-     */
-    private function addFromSource(Collection $data, ProgressBar $progressBar): void
+    private function addFromSource(array $data, ProgressBar $progressBar): void
     {
-        $this->productService->mergeAndRemoveDuplicateReferences($data);
         $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
         $progressBar->start();
         foreach ($data as $item) {
-            $this->productService->createOrUpdate($item);
+            //$this->productService->createOrUpdate($this->productTransformer->transform($item));
+            $this->priceRepository->save($item);
             $progressBar->advance();
         }
         $this->em->flush();
