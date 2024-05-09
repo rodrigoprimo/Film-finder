@@ -3,7 +3,10 @@ version: '3'
 services:
 ###> doctrine/doctrine-bundle ###
   php: 
-    build: ./docker
+    
+    build:
+      context: ..
+      dockerfile: ./docker
     ports:
       - 80:80
     volumes:
