@@ -1,32 +1,10 @@
 version: '3'
 
 services:
-###> doctrine/doctrine-bundle ###
-  php: 
-    
+  php:   
     build:
-      context: ..
-      dockerfile: ./docker
+      dockerfile: ./docker/Dockerfile
     ports:
       - 80:80
     volumes:
      - './:/var/www/html'
-    links:
-      - database
-  
-  database:
-    image: 'mariadb:latest'
-    environment:
-      MYSQL_ROOT_user: root
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: analog_finder
-      MYSQL_TCP_PORT: 3306
-    ports:
-      - '3307:3306'
-      # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
-      # - ./docker/db/data:/var/lib/postgresql/data:rw
-###< doctrine/doctrine-bundle ###
-volumes:
-###> doctrine/doctrine-bundle ###
-  db-data:
-###< doctrine/doctrine-bundle ###

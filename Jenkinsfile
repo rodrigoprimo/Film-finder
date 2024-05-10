@@ -5,13 +5,7 @@ pipeline {
            args '-it -u root --entrypoint=""'
         }
     }
-    
-    environment {
-    registry = "http://192.168.1.53:5000"
-    //registryCredential = 'dockerhub'
-    dockerImage = ''
-  }
-       
+        
     stages {
         stage('Checkout') {
             steps {
@@ -33,10 +27,11 @@ pipeline {
                 sh 'composer install'
                 //sh 'symfony console debug:dotenv'
                 sh 'symfony console d:s:v' 
+                sh 'npm install && npm run build'
             }
         }
         
-       /* stage('Test') {
+        /*stage('Test') {
             steps{
                
             }
@@ -45,11 +40,10 @@ pipeline {
         stage('Building image') {
             steps{
                 script {
-                    sh 'docker'
                     docker.withRegistry('http://192.168.1.53:5000') {
-                        def customImage = docker.build(
+                    def customImage = docker.build(
                             "film-finder-app",
-                            ". --platform linux/arm64"
+                            " --file ./docker/Dockerfile --platform linux/arm64 ."
                             )
                         /* Push the container to the custom Registry */
                         customImage.push('arm64')
@@ -59,11 +53,19 @@ pipeline {
             }
         }
         
-        /*stage('Deploy') {
-            steps{
-                
+        
+        stage('Deploy') {
+            steps {
+                sshagent(credentials: ['pi_ssh']) {
+                    sh '''
+                    [ -d ~/.ssh ] || mkdir ~/.ssh && chmod 0700 ~/.ssh
+                    ssh-keyscan -t rsa 192.168.1.53 >> ~/.ssh/known_hosts
+                    ssh hugo@192.168.1.53 docker compose --file /home/hugo/film-finder-app/docker_compose/docker-compose.yml up -d
+                    '''
+                }
             }
-        }*/
+           
+        }
     }
     
     post {
