@@ -60,8 +60,8 @@ pipeline {
                     sh '''
                     [ -d ~/.ssh ] || mkdir ~/.ssh && chmod 0700 ~/.ssh
                     ssh-keyscan -t rsa 192.168.1.53 >> ~/.ssh/known_hosts
-                    ssh hugo@192.168.1.53 /
-                    docker pull 192.168.1.53:5000/film-finder-app:arm64 && /
+                    ssh hugo@192.168.1.53 \
+                    docker pull 192.168.1.53:5000/film-finder-app:arm64 && \
                     docker compose --file /home/hugo/film-finder-app/docker_compose/docker-compose.yml up -d
                     '''
                 }
