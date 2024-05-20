@@ -1,18 +1,23 @@
-import-db: ## Create a fresh database and fetch data
-	php bin/console d:d:d -f --if-exists
+import-db: ## Create a fresh database
 	php bin/console d:d:c --if-not-exists 
 	php bin/console d:m:m -n
-	php bin/console d:f:l --group=seller --group=raw_product -n
+	php bin/console d:f:l --group=seller -n
+
+fetch-data:
+	php bin/console fetch:filmstock-ref
+	php bin/console app:create-index
+	php bin/console fetch:raw-products
 	php bin/console fetch:filmdata
 
-empty-db: ## Empty the database
-	php bin/console d:d:d -f 
-	php bin/console d:d:c 
-	php bin/console d:m:m -n
-	phbin/console d:f:l --group=seller -n
+start:
+	docker compose up -d --wait
+
+first-install:
+	$(MAKE) start
+	docker exec php $(MAKE) import-db
+	docker exec php $(MAKE) fetch-data
+	@echo -e '\033[42m***Access the app on http://localhost:80 !***\033[m'
 	
-seller-fixtures: ## Load seller fixtures
-	php bin/console d:f:l --group=seller -n
 phpstan: ## Run phpstan
 	php vendor/bin/phpstan analyse ./src
 
