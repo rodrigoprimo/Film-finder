@@ -26,6 +26,8 @@ The `first-install` script runs the following tasks :
 ### Populating the database manually
 
 ## Metrics
+The project relies on PHPMetrics in order to gather code quality insights. To build these metrics, run `make phpmetrics`  
+and access the results on http://localhost/metrics/index.html
 
 ## CI/CD
 
