@@ -53,10 +53,6 @@ class Price
     #[ORM\Column(nullable: true)]
     private ?int $poses = null;
 
-    public function __construct()
-    {
-    }
-
     public function getId(): ?int
     {
         return $this->id;

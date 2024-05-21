@@ -82,7 +82,7 @@ class FetchFilmDataCommand extends Command
         foreach ($data as $item) {
             $price = $this->denormalizer->denormalize($item, Price::class);
             $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
-            $splittedItem = $this->scraperService->splitReferences($item['name']);
+            $splittedItem = $this->scraperService->extractValues($item['name']);
 
             if (count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0) {
                 $match = $tnt->search(strtolower($price->getLabel()), 5);
