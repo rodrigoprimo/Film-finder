@@ -142,37 +142,17 @@ class ScraperService
         return $data;
     }
 
-    /**
-     * @return Collection|null
-     */
-    public function getMergedData(): ?Collection
-    {
-        return $this->mergedData;
-    }
-
     public function extractValues(string $sourceString)
     {
-        $stockProperties = [
-            'fullLabel' => $sourceString,
-            'brand' => null,
-            'format' => null,
-            'name' => null,
-            'pose' => null,
-            'sensibility' => null,
-            'quantity' => null,
-            'spool' => false,
-            'spoolLength' => null
-        ];
+        $stock = new StockDto();
+        $spoolLength = $this->extractSpoolProperties($sourceString);
+        $quantity =  $this->extractProductQuantity($sourceString);
+        $stock->setFullLabel($sourceString)
+            ->setSpool($spoolLength ?? false)
+            ->setSpoolLength($spoolLength)
+            ->setQuantity($spoolLength ? 1 : $quantity);
 
-        foreach ($stockProperties as $key => $property) {
-            if ($key == 'quantity') {
-                $stockProperties[$key] = $this->getProductQuantity($sourceString);
-            }
-
-            if ($key == 'spool') {
-                $stockProperties = $this->getSpoolProperties($sourceString, $stockProperties);
-            }
-
+        foreach ($stock as $key => $property) {
             $entityClassName = 'App\Entity\\' . ucfirst($key);
             if (!class_exists($entityClassName)) {
                 continue;
@@ -182,51 +162,41 @@ class ScraperService
             foreach ($repo->findBy([], ['id' => 'DESC']) as $value) {
                 preg_match('/' . $value->__toString() . '/i', $sourceString, $matches);
                 if (!empty($matches)) {
-                    $stockProperties[$key] = trim($matches[0]);
+                    $stock->$key = trim($matches[0]);
                     $sourceString = str_replace($matches[0], '', $sourceString);
                 }
             }
         }
 
-        extract($stockProperties);
-        return new StockDto(
-            $fullLabel,
-            $brand,
-            $format,
-            $name,
-            $pose,
-            $sensibility,
-            $quantity,
-            $spool,
-            $spoolLength
-        );
+        return $stock;
     }
 
-    private function getProductQuantity(string $sourceString)
+    private function extractProductQuantity(string $sourceString)
     {
-        $prefixquantityTokens = ['X', 'PACK DE'];
+        $prefixquantityTokens = ['X', 'PACK DE', 'BOITE DE'];
         $suffixQuantityTokens = ['VUES', 'PLANS-FILMS', 'ROULEAUX', 'FILMS'];
         $quantityPrefixPattern = '/(?<!\S)(?:' . implode('|', $prefixquantityTokens) . ')\s?(\d+)/i';
         $quantitySuffixPattern = '/(\d+)\s(?:' . implode('|', $suffixQuantityTokens) . ')/i';
 
-        preg_match($quantityPrefixPattern, $sourceString, $matches);
-        preg_match($quantitySuffixPattern, $sourceString, $matches);
+        preg_match($quantityPrefixPattern, $sourceString, $prefixMatches);
+        preg_match($quantitySuffixPattern, $sourceString, $suffixMatches);
 
-        if (!empty($matches)) {
-            $sourceString = str_replace($matches[0], '', $sourceString);
-            return (int) trim($matches[1]);
+        foreach([$prefixMatches, $suffixMatches] as $matches){
+            if (!empty($matches)) {
+                $sourceString = str_replace($matches[0], '', $sourceString);
+                return trim($matches[1]);
+            } 
         }
+        return 1;
     }
 
-    private function getSpoolProperties(string $sourceString, array $stockProperties)
+    private function extractSpoolProperties(string $sourceString)
     {
         preg_match('/(30(,|.)5)|17/i', $sourceString, $matches);
         if (!empty($matches)) {
             $sourceString = str_replace($matches[0], '', $sourceString);
-            $stockProperties['spoolLength'] = trim($matches[0]);
-            $stockProperties['spool'] = true;
+            return (float) trim(str_replace(',', '.', $matches[0]));
         }
-        return $stockProperties;
     }
 
     /**
@@ -238,7 +208,6 @@ class ScraperService
         $mergedData = new ArrayCollection();
         foreach ($data as $page) {
             foreach ($page as $item) {
-                $this->splitReferences($item->getLabel());
                 $mergedData->add($item);
             }
         }

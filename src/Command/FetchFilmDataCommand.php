@@ -82,22 +82,19 @@ class FetchFilmDataCommand extends Command
         foreach ($data as $item) {
             $price = $this->denormalizer->denormalize($item, Price::class);
             $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
-            $splittedItem = $this->scraperService->extractValues($item['name']);
+            $stock = $this->scraperService->extractValues($item['name']);
 
-            if (count($this->productRepository->findBy(['brand' => $splittedItem->getBrand()])) > 0) {
+            if (count($this->productRepository->findBy(['brand' => $stock->getBrand()])) > 0) {
                 $match = $tnt->search(strtolower($price->getLabel()), 5);
                 if (!empty($match) && !empty($match['ids'])) {
                     $product = $this->productRepository->findOneById($match['ids'][0]);
                     $price->setProduct($product)
-                        ->setFormat($splittedItem->getFormat())
-                        ->setPoses($splittedItem->getPoses())
-                        ->setQuantity($splittedItem->getQuantity())
-                        ->setSpool($splittedItem->getSpool());
-
-                    if($splittedItem->getSpool()) {
-                        $price->setSpoolLength(floatval(str_replace(',', '.', $splittedItem->getSpoolLength())));
-                    }
-
+                        ->setFormat($stock->getFormat())
+                        ->setPoses($stock->getPoses())
+                        ->setQuantity($stock->getQuantity())
+                        ->setSpool($stock->getSpool())
+                        ->setSpoolLength($stock->getSpoolLength());
+                    
                     $resultsDebug[] = [
                         'stock' =>  $product->getBrand() . ' ' . $product->getName(),
                         'score' => $match['docScores'][$product->getId()]
