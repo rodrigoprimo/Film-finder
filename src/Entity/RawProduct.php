@@ -28,6 +28,14 @@ class RawProduct
     #[ORM\Column(length: 255)]
     private ?string $seller = null;
 
+    public function __construct(string $name, float $price, bool $isAvailable, string $productUrl, string $seller){
+        $this->name = $name;
+        $this->price = $price;
+        $this->isAvailable = $isAvailable;
+        $this->productUrl = $productUrl;
+        $this->seller = $seller;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

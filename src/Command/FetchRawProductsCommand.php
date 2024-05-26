@@ -4,7 +4,7 @@ namespace App\Command;
 
 use App\Entity\RawProduct;
 use App\Repository\SellerRepository;
-use App\Service\ScraperService;
+use App\Service\FetchService;
 use Symfony\Component\Console\Command\Command;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 class FetchRawProductsCommand extends Command
 {
     public function __construct(
-        private ScraperService $scraperService, 
+        private FetchService $scraperService, 
         private EntityManagerInterface $manager,
         private SellerRepository $sellerRepository
         )

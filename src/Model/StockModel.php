@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Dto;
+namespace App\Model;
 
-class StockDto
+class StockModel
 {
     public ?string $fullLabel = null;
     public ?string $name = null;

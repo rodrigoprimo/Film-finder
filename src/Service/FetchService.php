@@ -2,26 +2,22 @@
 
 namespace App\Service;
 
-use App\Dto\StockDto;
 use App\Entity\Price;
-use App\Entity\Product;
+use App\Entity\RawProduct;
 use App\Helper\StringHelper;
-use App\Repository\BrandRepository;
-use App\Repository\FormatRepository;
-use App\Repository\RawProductRepository;
 use App\Repository\SellerRepository;
-use App\Repository\SensibilityRepository;
+use App\Repository\RawProductRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\BrowserKit\HttpBrowser;
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
-use Symfony\Component\Serializer\SerializerInterface;
 
-class ScraperService
-{
-    /**
+class FetchService {
+
+     /**
      * @var Collection|null
      */
     private ?Collection $mergedData;
@@ -33,9 +29,7 @@ class ScraperService
         private RawProductRepository $rawProductRepository,
         private SellerRepository $sellerRepository,
         private SerializerInterface $serializer,
-        private FormatRepository $formatRepository,
-        private SensibilityRepository $sensibilityRepository,
-        private BrandRepository $brandRepository
+        
     ) {
         $this->mergedData = new ArrayCollection();
     }
@@ -116,7 +110,7 @@ class ScraperService
      * @param  integer $page
      * @return Product[]
      */
-    public function laboArgentiqueFetchPage(int $page = 1): array
+   /*  public function laboArgentiqueFetchPage(int $page = 1): array
     {
         $client = new HttpBrowser();
         $crawler = $client->request('GET', $this->parameters->get('labo_argentique_url') . '?page=' . $page);
@@ -140,64 +134,35 @@ class ScraperService
             }
         );
         return $data;
-    }
+    } */
 
-    public function extractValues(string $sourceString)
+    private function fetchStorePage(string $url, int $page = 1): array
     {
-        $stock = new StockDto();
-        $spoolLength = $this->extractSpoolProperties($sourceString);
-        $quantity =  $this->extractProductQuantity($sourceString);
-        $stock->setFullLabel($sourceString)
-            ->setSpool($spoolLength ?? false)
-            ->setSpoolLength($spoolLength)
-            ->setQuantity($spoolLength ? 1 : $quantity);
+        $client = new HttpBrowser();
+        $crawler = $client->request('GET', $url . '?page=' . $page);
+        $data = $crawler->filter('.product-miniature')->each(
+            function ($node, $url) {
+                $name =  $node->filter('.product-title')->text();
+                $productName = StringHelper::formatProductName($name);
+                $productPrice = str_replace(',', '.', $node->filter('.product-price-and-shipping span:nth-of-type(2)')->text());
+                $isAvailable = !preg_match('/disabled/', $node->filter('.btn-quick_add_cart')->attr('class'));
+                $productUrl = $node->filter('.product-thumbnail > a')->attr('href');
 
-        foreach ($stock as $key => $property) {
-            $entityClassName = 'App\Entity\\' . ucfirst($key);
-            if (!class_exists($entityClassName)) {
-                continue;
+                $seller = $this->sellerRepository->findOneByUrl($url);
+
+                return new RawProduct($productName, $productPrice, $isAvailable, $productUrl, $seller);
             }
+        );
 
-            $repo = $this->em->getRepository($entityClassName);
-            foreach ($repo->findBy([], ['id' => 'DESC']) as $value) {
-                preg_match('/' . $value->__toString() . '/i', $sourceString, $matches);
-                if (!empty($matches)) {
-                    $stock->$key = trim($matches[0]);
-                    $sourceString = str_replace($matches[0], '', $sourceString);
-                }
-            }
-        }
-
-        return $stock;
+        return $data; // Datas pour une page.
     }
 
-    private function extractProductQuantity(string $sourceString)
-    {
-        $prefixquantityTokens = ['X', 'PACK DE', 'BOITE DE'];
-        $suffixQuantityTokens = ['VUES', 'PLANS-FILMS', 'ROULEAUX', 'FILMS'];
-        $quantityPrefixPattern = '/(?<!\S)(?:' . implode('|', $prefixquantityTokens) . ')\s?(\d+)/i';
-        $quantitySuffixPattern = '/(\d+)\s(?:' . implode('|', $suffixQuantityTokens) . ')/i';
+    private function parseStore(string $seller){
 
-        preg_match($quantityPrefixPattern, $sourceString, $prefixMatches);
-        preg_match($quantitySuffixPattern, $sourceString, $suffixMatches);
-
-        foreach([$prefixMatches, $suffixMatches] as $matches){
-            if (!empty($matches)) {
-                $sourceString = str_replace($matches[0], '', $sourceString);
-                return trim($matches[1]);
-            } 
-        }
-        return 1;
+       
+     
     }
 
-    private function extractSpoolProperties(string $sourceString)
-    {
-        preg_match('/(30(,|.)5)|17/i', $sourceString, $matches);
-        if (!empty($matches)) {
-            $sourceString = str_replace($matches[0], '', $sourceString);
-            return (float) trim(str_replace(',', '.', $matches[0]));
-        }
-    }
 
     /**
      * @param  Collection $data
@@ -213,4 +178,6 @@ class ScraperService
         }
         return $mergedData;
     }
+
 }
+

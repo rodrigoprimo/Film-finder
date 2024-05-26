@@ -2,12 +2,15 @@
 
 namespace App\Command;
 
+use App\Crawler\LaboArgentiqueCrawler;
+use App\Crawler\NationPhotoCrawler;
 use App\Entity\Price;
 use App\Service\ProductService;
-use App\Service\ScraperService;
 use App\Repository\PriceRepository;
 use App\Repository\SellerRepository;
 use App\Repository\ProductRepository;
+use App\Service\DataExtractionService;
+use App\Service\FetchService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
@@ -28,13 +31,16 @@ class FetchFilmDataCommand extends Command
 {
     public function __construct(
         private EntityManagerInterface $em,
-        private ScraperService $scraperService,
+        private DataExtractionService $dataExtractionService,
+        private FetchService $fetchService,
         private ProductService $productService,
         private ProductRepository $productRepository,
         private PriceRepository $priceRepository,
         private SellerRepository $sellerRepository,
         private DenormalizerInterface $denormalizer,
-        private ParameterBagInterface $parameters
+        private ParameterBagInterface $parameters,
+        private LaboArgentiqueCrawler $laboArgentiqueCrawler,
+        private NationPhotoCrawler $nationPhotoCrawler
     ) {
         parent::__construct();
     }
@@ -66,11 +72,12 @@ class FetchFilmDataCommand extends Command
 
         $data = [];
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-            $data = array_merge($data, $this->scraperService->getStaticData('Nation Photo')->toArray());
+            dd($this->nationPhotoCrawler->getData());
+            $data = array_merge($data, $this->fetchService->getStaticData('Nation Photo')->toArray());
         }
 
         if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
-            $data = array_merge($data, $this->scraperService->getStaticData('Labo Argentique')->toArray());
+            $data = array_merge($data, $this->fetchService->getStaticData('Labo Argentique')->toArray());
         }
 
         $tnt = new TNTSearch();
@@ -82,7 +89,7 @@ class FetchFilmDataCommand extends Command
         foreach ($data as $item) {
             $price = $this->denormalizer->denormalize($item, Price::class);
             $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
-            $stock = $this->scraperService->extractValues($item['name']);
+            $stock = $this->dataExtractionService->extractValues($item['name']);
 
             if (count($this->productRepository->findBy(['brand' => $stock->getBrand()])) > 0) {
                 $match = $tnt->search(strtolower($price->getLabel()), 5);
