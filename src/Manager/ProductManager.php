@@ -2,11 +2,10 @@
 
 namespace App\Manager;
 
-use App\Dto\FilterDto;
 use App\Entity\Product;
+use App\Model\FilterModel;
 use App\Repository\ProductRepository;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\ArrayCollection;
 use App\Contract\Manager\ProductManagerInterface;
 
 class ProductManager implements ProductManagerInterface
@@ -43,8 +42,8 @@ class ProductManager implements ProductManagerInterface
     /**
      * {@inheritDoc}
      */
-    public function findWithFilters(FilterDto $dto): Collection
+    public function findWithFilters(FilterModel $filter): Collection
     {
-        return $this->productRepository->findWithFilters($dto);
+        return $this->productRepository->findWithFilters($filter);
     }
 }

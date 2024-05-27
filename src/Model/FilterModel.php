@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Dto;
+namespace App\Model;
 
-class FilterDto
+class FilterModel
 {
     /**
      * @var string|null

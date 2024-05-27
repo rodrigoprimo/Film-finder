@@ -2,12 +2,11 @@
 
 namespace App\Controller;
 
-use App\Dto\FilterDto;
+use App\Model\FilterModel;
 use App\Entity\Product;
 use App\Form\SearchType;
 use App\Manager\ProductManager;
 use Symfony\UX\Turbo\TurboBundle;
-use App\Repository\PriceRepository;
 use App\Service\PriceService;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,14 +22,14 @@ class ProductController extends AbstractController
         PaginatorInterface $paginator,
         Request $request
     ): Response {
-        $dto = new FilterDto();
-        $form = $this->createForm(SearchType::class, $dto);
+        $filter = new FilterModel();
+        $form = $this->createForm(SearchType::class, $filter);
         $form->handleRequest($request);
 
-        $dto->sort = $request->query->get('sort') ?? 'name';
-        $dto->direction = $request->query->get('direction') ?? 'ASC';
+        $filter->sort = $request->query->get('sort') ?? 'name';
+        $filter->direction = $request->query->get('direction') ?? 'ASC';
 
-        $products = $productManager->findWithFilters($dto);
+        $products = $productManager->findWithFilters($filter);
         $limit = 10;
 
         $pagination = $paginator->paginate(

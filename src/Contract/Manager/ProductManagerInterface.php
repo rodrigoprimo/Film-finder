@@ -4,8 +4,8 @@ namespace App\Contract\Manager;
 
 use App\Dto\FilterDto;
 use App\Entity\Product;
+use App\Model\FilterModel;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\ArrayCollection;
 
 interface ProductManagerInterface {
 
@@ -24,6 +24,6 @@ interface ProductManagerInterface {
      * @param  FilterDto $dto
      * @return Collection
      */
-    public function findWithFilters(FilterDto $dto): Collection;
+    public function findWithFilters(FilterModel $dto): Collection;
 }
 

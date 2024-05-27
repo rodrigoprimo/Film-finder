@@ -72,7 +72,7 @@ class FetchFilmDataCommand extends Command
 
         $data = [];
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-            dd($this->nationPhotoCrawler->getData());
+            dd($this->nationPhotoCrawler->fetchData());
             $data = array_merge($data, $this->fetchService->getStaticData('Nation Photo')->toArray());
         }
 
