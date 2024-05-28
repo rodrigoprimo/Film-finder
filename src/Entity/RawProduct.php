@@ -2,8 +2,9 @@
 
 namespace App\Entity;
 
-use App\Repository\RawProductRepository;
+use App\Entity\Seller;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\RawProductRepository;
 
 #[ORM\Entity(repositoryClass: RawProductRepository::class)]
 class RawProduct
@@ -11,24 +12,25 @@ class RawProduct
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $name = null;
+    public ?string $name = null;
 
     #[ORM\Column]
-    private ?float $price = null;
+    public ?float $price = null;
 
     #[ORM\Column]
-    private ?bool $isAvailable = null;
+    public ?bool $isAvailable = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $productUrl = null;
+    public ?string $productUrl = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $seller = null;
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    public ?Seller $seller = null;
 
-    public function __construct(string $name, float $price, bool $isAvailable, string $productUrl, string $seller){
+    public function __construct(string $name, float $price, bool $isAvailable, string $productUrl, Seller $seller){
         $this->name = $name;
         $this->price = $price;
         $this->isAvailable = $isAvailable;
@@ -89,15 +91,17 @@ class RawProduct
         return $this;
     }
 
-    public function getSeller(): ?string
+    public function getSeller(): ?Seller
     {
         return $this->seller;
     }
 
-    public function setSeller(string $seller): self
+    public function setSeller(?Seller $seller): static
     {
         $this->seller = $seller;
 
         return $this;
     }
+
+    
 }

@@ -26,7 +26,7 @@ class Price
     private ?Product $product = null;
 
     #[ORM\ManyToOne(inversedBy: 'prices', cascade:['persist'])]
-    private ?Seller $seller = null;
+    public ?Seller $seller = null;
 
     #[ORM\Column]
     private ?bool $isAvailable = null;

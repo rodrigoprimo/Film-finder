@@ -4,13 +4,10 @@ namespace App\Command;
 
 use App\Crawler\LaboArgentiqueCrawler;
 use App\Crawler\NationPhotoCrawler;
-use App\Entity\Price;
-use App\Service\ProductService;
-use App\Repository\PriceRepository;
-use App\Repository\SellerRepository;
 use App\Repository\ProductRepository;
+use App\Repository\RawProductRepository;
 use App\Service\DataExtractionService;
-use App\Service\FetchService;
+use App\Service\PriceService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
@@ -19,9 +16,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
-use TeamTNT\TNTSearch\TNTSearch;
 
 #[AsCommand(
     name: 'fetch:filmdata',
@@ -31,16 +25,12 @@ class FetchFilmDataCommand extends Command
 {
     public function __construct(
         private EntityManagerInterface $em,
-        private DataExtractionService $dataExtractionService,
-        private FetchService $fetchService,
-        private ProductService $productService,
-        private ProductRepository $productRepository,
-        private PriceRepository $priceRepository,
-        private SellerRepository $sellerRepository,
-        private DenormalizerInterface $denormalizer,
-        private ParameterBagInterface $parameters,
+        private RawProductRepository $rawProductRepository,
+        private PriceService $priceService,
         private LaboArgentiqueCrawler $laboArgentiqueCrawler,
-        private NationPhotoCrawler $nationPhotoCrawler
+        private NationPhotoCrawler $nationPhotoCrawler,
+        private DataExtractionService $dataExtractionService,
+        private ProductRepository $productRepository
     ) {
         parent::__construct();
     }
@@ -72,62 +62,29 @@ class FetchFilmDataCommand extends Command
 
         $data = [];
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-            dd($this->nationPhotoCrawler->fetchData());
-            $data = array_merge($data, $this->fetchService->getStaticData('Nation Photo')->toArray());
+            //$data = array_merge($data, $this->nationPhotoCrawler->fetchData());
         }
 
         if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
-            $data = array_merge($data, $this->fetchService->getStaticData('Labo Argentique')->toArray());
+           // $data = array_merge($data, $this->laboArgentiqueCrawler->fetchData());
         }
 
-        $tnt = new TNTSearch();
-        $tnt->loadConfig($this->parameters->get('TNTSearch'));
-        $tnt->selectIndex("analog_finder.index");
-
-        $results = [];
-        $resultsDebug = [];
+        $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
+        $progressBar->start();
         foreach ($data as $item) {
-            $price = $this->denormalizer->denormalize($item, Price::class);
-            $price->setSeller($this->sellerRepository->findOneByName($item['seller']));
-            $stock = $this->dataExtractionService->extractValues($item['name']);
-
-            if (count($this->productRepository->findBy(['brand' => $stock->getBrand()])) > 0) {
-                $match = $tnt->search(strtolower($price->getLabel()), 5);
-                if (!empty($match) && !empty($match['ids'])) {
-                    $product = $this->productRepository->findOneById($match['ids'][0]);
-                    $price->setProduct($product)
-                        ->setFormat($stock->getFormat())
-                        ->setPoses($stock->getPoses())
-                        ->setQuantity($stock->getQuantity())
-                        ->setSpool($stock->getSpool())
-                        ->setSpoolLength($stock->getSpoolLength());
-                    
-                    $resultsDebug[] = [
-                        'stock' =>  $product->getBrand() . ' ' . $product->getName(),
-                        'score' => $match['docScores'][$product->getId()]
-                    ];
-                }
-            }
-            $results[] = $price;
+            $this->rawProductRepository->save($item);
+            $progressBar->advance();
         }
 
-        $this->addFromSource($results, $progressBar);
+        $data = $this->rawProductRepository->findAll();
+        foreach ($data as $item) {
+           $this->priceService->createAndSavePrice($item);
+        } 
 
+        $this->em->flush();
         $progressBar->finish();
         $io->writeln(' - Completed !');
         $io->success('Data fetched successfully !');
         return Command::SUCCESS;
-    }
-
-    private function addFromSource(array $data, ProgressBar $progressBar): void
-    {
-        $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
-        $progressBar->start();
-        foreach ($data as $item) {
-            //$this->productService->createOrUpdate($this->productTransformer->transform($item));
-            $this->priceRepository->save($item);
-            $progressBar->advance();
-        }
-        $this->em->flush();
     }
 }

@@ -58,7 +58,7 @@ class ProductRepository extends ServiceEntityRepository
         }
 
         if ($filter->isAvailable !== null) {
-            $query->andWhere("pr.isAvailable = '$dto->isAvailable'");
+            $query->andWhere("pr.isAvailable = '$filter->isAvailable'");
         }
 
         if (!empty($filter->sensibility)) {

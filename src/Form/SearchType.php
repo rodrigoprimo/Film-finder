@@ -2,12 +2,7 @@
 
 namespace App\Form;
 
-use App\Dto\FilterDto;
-use App\Entity\Product;
-use App\Enum\BrandEnum;
-use App\Enum\FormatEnum;
 use App\Model\FilterModel;
-use App\Enum\SensibilityEnum;
 use App\Repository\BrandRepository;
 use App\Repository\FormatRepository;
 use Symfony\Component\Form\AbstractType;

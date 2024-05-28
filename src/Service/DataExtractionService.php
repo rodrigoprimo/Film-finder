@@ -2,13 +2,15 @@
 
 namespace App\Service;
 
-use App\Model\StockModel;
+use App\Entity\Price;
+use App\Entity\RawProduct;
+use App\Entity\Seller;
+use App\Repository\PoseRepository;
 use App\Repository\BrandRepository;
 use App\Repository\FormatRepository;
-use App\Repository\PoseRepository;
-use App\Repository\SensibilityRepository;
 use Doctrine\ORM\EntityManagerInterface;
-
+use App\Repository\SensibilityRepository;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
 class DataExtractionService
 {
@@ -17,21 +19,22 @@ class DataExtractionService
         private FormatRepository $formatRepository,
         private SensibilityRepository $sensibilityRepository,
         private BrandRepository $brandRepository,
-        private PoseRepository $poseRepository
+        private PoseRepository $poseRepository,
+        private DenormalizerInterface $denormalizer
     ) {
     }
 
-    public function extractValues(string $sourceString)
+    public function extractValues(RawProduct $item)
     {
-        $stock = new StockModel();
+        $price = $this->denormalizer->denormalize($item, Price::class);
+        $sourceString = $price->getLabel();
         $spoolLength = $this->extractSpoolProperties($sourceString);
         $quantity =  $this->extractProductQuantity($sourceString);
-        $stock->setFullLabel($sourceString)
-            ->setSpool($spoolLength ?? false)
+        $price->setSpool($spoolLength ?? false)
             ->setSpoolLength($spoolLength)
             ->setQuantity($spoolLength ? 1 : $quantity);
 
-        foreach ($stock as $key => $property) {
+        foreach ($price as $key => $property) {
             $entityClassName = 'App\Entity\\' . ucfirst($key);
             if (!class_exists($entityClassName)) {
                 continue;
@@ -40,13 +43,13 @@ class DataExtractionService
             $repo = $this->em->getRepository($entityClassName);
             foreach ($repo->findBy([], ['id' => 'DESC']) as $value) {
                 preg_match('/' . $value->__toString() . '/i', $sourceString, $matches);
-                if (!empty($matches)) {
-                    $stock->$key = trim($matches[0]);
+                if (!empty($matches) && !$property instanceof Seller) {
+                    $price->$key = trim($matches[0]);
                     $sourceString = str_replace($matches[0], '', $sourceString);
                 }
             }
         }
-        return $stock;
+        return $price;
     }
 
     private function extractProductQuantity(string $sourceString)

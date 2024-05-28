@@ -6,9 +6,7 @@ use Closure;
 use App\Entity\RawProduct;
 use App\Repository\SellerRepository;
 use Symfony\Component\DomCrawler\Crawler;
-use Doctrine\Common\Collections\Collection;
 use Symfony\Component\BrowserKit\HttpBrowser;
-use Doctrine\Common\Collections\ArrayCollection;
 
 abstract class AbstractCrawler
 {
@@ -32,25 +30,17 @@ abstract class AbstractCrawler
         return $this->filterHtml()->each($callback); // Datas pour une page. 
     }
 
-    public function fetchData(): Collection
+    public function fetchData(): array
     {
         $pageCount = 1;
-        $data = new ArrayCollection();
+        $data = [];
         while ($this->parseStorePage($pageCount)) {
-            $data->add($this->parseStorePage($pageCount));
+            $pageItems = $this->parseStorePage($pageCount);
+            foreach ($pageItems as $item) {
+                $data[] = $item;
+            }
             $pageCount++;
         }
-        return $this->mergeData($data);
-    }
-
-    protected function mergeData(Collection $data): Collection
-    {
-        $mergedData = new ArrayCollection();
-        foreach ($data as $page) {
-            foreach ($page as $item) {
-                $mergedData->add($item);
-            }
-        }
-        return $mergedData;
+        return $data;
     }
 }

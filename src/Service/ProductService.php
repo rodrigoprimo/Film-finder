@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\Price;
 use App\Entity\Product;
+use TeamTNT\TNTSearch\TNTSearch;
 use App\Repository\PriceRepository;
 use App\Repository\SellerRepository;
 use App\Repository\ProductRepository;
@@ -27,11 +28,6 @@ class ProductService
         private EntityManagerInterface $entityManager,
         private DenormalizerInterface $denormalizer
     ) {
-        $this->productManager = $productManager;
-        $this->productRepository = $productRepository;
-        $this->priceRepository = $priceRepository;
-        $this->sellerRepository = $sellerRepository;
-        $this->entityManager = $entityManager;
     }
 
     public function fetchReferenceFilmStock(): array
