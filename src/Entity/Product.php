@@ -16,48 +16,48 @@ class Product
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $name = null;
+    public ?string $name = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $iso = null;
+    public ?string $iso = null;
 
     #[SerializedName('formats')]
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $format = null;
+    public ?string $format = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $process = null;
+    public ?string $process = null;
 
     #[ORM\Column(nullable: true)]
-    private ?string $poses = null;
+    public ?string $poses = null;
 
     #[SerializedName('make')]
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $brand = null;
+    public ?string $brand = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+    public ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $updatedAt = null;
+    public ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, cascade: ['persist'])]
-    private Collection $prices;
+    public Collection $prices;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $base = null;
+    public ?string $base = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $origin = null;
+    public ?string $origin = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    private ?string $details = null;
+    public ?string $details = null;
 
     #[ORM\ManyToMany(targetEntity: PriceHistory::class, mappedBy: 'product')]
-    private Collection $priceHistories;
+    public Collection $priceHistories;
 
 
     public function __construct()

@@ -62,7 +62,7 @@ class FetchFilmDataCommand extends Command
 
         $data = [];
         if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-            //$data = array_merge($data, $this->nationPhotoCrawler->fetchData());
+           // $data = array_merge($data, $this->nationPhotoCrawler->fetchData());
         }
 
         if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
