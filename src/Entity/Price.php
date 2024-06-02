@@ -26,7 +26,7 @@ class Price
     #[ORM\JoinColumn(nullable: true )]
     public ?Product $product = null;
 
-    #[Ignore]
+    #[Ignore] // Ignore property when denormalized
     #[ORM\ManyToOne(inversedBy: 'prices', cascade:['persist'])]
     public ?Seller $seller = null;
 

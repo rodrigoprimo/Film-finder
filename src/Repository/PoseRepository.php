@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Pose;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Stringable;
 
 /**
  * @extends ServiceEntityRepository<Pose>
@@ -14,11 +15,15 @@ use Doctrine\Persistence\ManagerRegistry;
  * @method Pose[]    findAll()
  * @method Pose[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
-class PoseRepository extends ServiceEntityRepository
+class PoseRepository extends ServiceEntityRepository implements Stringable
 {
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Pose::class);
+    }
+
+    public function __toString(){
+        return 'pose';
     }
 
     //    /**

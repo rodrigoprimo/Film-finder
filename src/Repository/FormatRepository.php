@@ -3,9 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\Format;
-use App\Enum\FormatEnum;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Stringable;
 
 /**
  * @extends ServiceEntityRepository<Format>
@@ -15,7 +15,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
  * @method Format[]    findAll()
  * @method Format[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
-class FormatRepository extends ServiceEntityRepository
+class FormatRepository extends ServiceEntityRepository implements Stringable
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -31,16 +31,8 @@ class FormatRepository extends ServiceEntityRepository
         }
     }
 
-    public function importAll()
-    {
-        $formats = FormatEnum::getAllChoices();
-        foreach ($formats as $formatName) {
-            $format = new Format();
-            $format->setFormat($formatName);
-            $this->save($format);
-        }
-
-        $this->getEntityManager()->flush();
+    public function __toString(){
+        return 'format';
     }
 
     //    /**
