@@ -16,6 +16,11 @@ class DataExtractionService
 {
     const AUTO_MATCH_ENTITIES = [Brand::class, Format::class, Pose::class, Sensibility::class]; // A garder pour la création de nouveaux produits en base.
 
+    /**
+     * @param  EntityManagerInterface $em
+     * @param  SellerRepository       $sellerRepository
+     * @param  DenormalizerInterface  $denormalizer
+     */
     public function __construct(
         private EntityManagerInterface $em,
         private SellerRepository $sellerRepository,
@@ -23,7 +28,11 @@ class DataExtractionService
     ) {
     }
 
-    public function extractValues(RawProduct $item)
+    /**
+     * @param  RawProduct $item
+     * @return Price
+     */
+    public function extractValues(RawProduct $item): Price
     {
         $price = $this->denormalizer->denormalize($item, Price::class);
         $sourceString = $price->getLabel();
@@ -41,7 +50,11 @@ class DataExtractionService
         return $price;
     }
 
-    private function extractProductQuantity(string $sourceString)
+    /**
+     * @param  string  $sourceString
+     * @return integer
+     */
+    private function extractProductQuantity(string $sourceString): int
     {
         $prefixquantityTokens = ['X', 'PACK DE', 'BOITE DE'];
         $suffixQuantityTokens = ['VUES', 'PLANS-FILMS', 'ROULEAUX', 'FILMS'];
@@ -60,6 +73,10 @@ class DataExtractionService
         return 1;
     }
 
+    /**
+     * @param  string     $sourceString
+     * @return float|null
+     */
     private function extractSpoolProperties(string $sourceString): ?float
     {
         preg_match('/(30(,|.)5)|17/i', $sourceString, $matches);
@@ -70,7 +87,13 @@ class DataExtractionService
         return null;
     }
 
-    private function matchProperties(Price $price, string $entity, string $sourceString)
+    /**
+     * @param  Price  $price
+     * @param  string $entity
+     * @param  string $sourceString
+     * @return Price
+     */
+    private function matchProperties(Price $price, string $entity, string $sourceString): Price
     {
         $repo = $this->em->getRepository($entity);
         foreach ($repo->findBy([], ['id' => 'DESC']) as $value) {
