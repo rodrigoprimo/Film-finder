@@ -14,7 +14,7 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
 class DataExtractionService
 {
-const AUTO_MATCH_ENTITIES = [/* Brand::class,  */Format::class, Pose::class/* , Sensibility::class */]; // A garder pour la création de nouveaux produits en base.
+const AUTO_MATCH_ENTITIES = [Brand::class, Format::class, Pose::class , Sensibility::class]; // A garder pour la création de nouveaux produits en base.
 
     public function __construct(
         private EntityManagerInterface $em,
