@@ -14,12 +14,23 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class SearchType extends AbstractType
 {
-    public function __construct(private SensibilityRepository $sensibilityRepository,
-    private BrandRepository $brandRepository,
-    private FormatRepository $formatRepository)
-    {
-        
+    /**
+     * @param  SensibilityRepository $sensibilityRepository
+     * @param  BrandRepository       $brandRepository
+     * @param  FormatRepository      $formatRepository
+     */
+    public function __construct(
+        private SensibilityRepository $sensibilityRepository,
+        private BrandRepository $brandRepository,
+        private FormatRepository $formatRepository
+    ) {
     }
+
+    /**
+     * @param  FormBuilderInterface $builder
+     * @param  array                $options
+     * @return void
+     */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -69,6 +80,10 @@ class SearchType extends AbstractType
             );
     }
 
+    /**
+     * @param  OptionsResolver $resolver
+     * @return void
+     */
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
@@ -79,6 +94,9 @@ class SearchType extends AbstractType
         ]);
     }
 
+    /**
+     * @return void
+     */
     public function getBlockPrefix()
     {
         return '';

@@ -12,11 +12,19 @@ final class LaboArgentiqueCrawler extends AbstractCrawler
     const SELLER_NAME = 'Labo Argentique';
     protected string $url = 'https://labo-argentique.com/10-pellicule-photo';
 
+    /**
+     * @return Crawler
+     */
     protected function filterHtml(): Crawler
     {
         return $this->crawler->filter('.product-miniature');
     }
 
+    /**
+     * @param  mixed      $node
+     * @param  mixed      $url
+     * @return RawProduct
+     */
     protected function parseHtml($node, $url): RawProduct
     {
         $name =  $node->filter('.product-title')->text();

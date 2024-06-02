@@ -11,11 +11,19 @@ final class NationPhotoCrawler extends AbstractCrawler
     const SELLER_NAME = 'Nation Photo';
     protected string $url = 'https://www.nationphoto.com/fr/132-films-135';
 
+    /**
+     * @return Crawler
+     */
     protected function filterHtml(): Crawler
     {
         return $this->crawler->filter('.product-miniature');
     }
 
+    /**
+     * @param  mixed      $node
+     * @param  mixed      $url
+     * @return RawProduct
+     */
     protected function parseHtml($node, $url): RawProduct
     {
         $name =  $node->filter('h3')->text();
