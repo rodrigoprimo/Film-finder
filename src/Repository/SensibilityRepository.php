@@ -6,6 +6,7 @@ use App\Entity\Sensibility;
 use App\Enum\SensibilityEnum;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Stringable;
 
 /**
  * @extends ServiceEntityRepository<Sensibility>
@@ -15,7 +16,7 @@ use Doctrine\Persistence\ManagerRegistry;
  * @method Sensibility[]    findAll()
  * @method Sensibility[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
-class SensibilityRepository extends ServiceEntityRepository
+class SensibilityRepository extends ServiceEntityRepository implements Stringable
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -29,6 +30,10 @@ class SensibilityRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
+    }
+
+    public function __toString(){
+        return 'sensibility';
     }
 
     //    /**

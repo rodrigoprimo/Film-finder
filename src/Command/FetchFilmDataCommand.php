@@ -2,12 +2,11 @@
 
 namespace App\Command;
 
-use App\Crawler\LaboArgentiqueCrawler;
-use App\Crawler\NationPhotoCrawler;
-use App\Repository\ProductRepository;
-use App\Repository\RawProductRepository;
-use App\Service\DataExtractionService;
+use App\Entity\Seller;
 use App\Service\PriceService;
+use App\Crawler\AbstractCrawler;
+use App\Repository\SellerRepository;
+use App\Repository\RawProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
@@ -23,18 +22,24 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class FetchFilmDataCommand extends Command
 {
+    /**
+     * @param  EntityManagerInterface $em
+     * @param  SellerRepository       $sellerRepository
+     * @param  RawProductRepository   $rawProductRepository
+     * @param  PriceService           $priceService
+     */
     public function __construct(
         private EntityManagerInterface $em,
+        private SellerRepository $sellerRepository,
         private RawProductRepository $rawProductRepository,
         private PriceService $priceService,
-        private LaboArgentiqueCrawler $laboArgentiqueCrawler,
-        private NationPhotoCrawler $nationPhotoCrawler,
-        private DataExtractionService $dataExtractionService,
-        private ProductRepository $productRepository
     ) {
         parent::__construct();
     }
 
+    /**
+     * @return void
+     */
     protected function configure(): void
     {
         $this->addOption('source', 's', InputOption::VALUE_REQUIRED, 'Source to fetch data from', 'all');
@@ -59,32 +64,37 @@ class FetchFilmDataCommand extends Command
 
         $io->writeln('Fetching data from ' . $sourceLabel . ' ...');
         $progressBar = new ProgressBar($output);
+        $sourceMapping = $selectedSource == 'all' ? $this->sellerRepository->findAll() : $this->sellerRepository->findByName($sourceLabel);
 
         $data = [];
-        if ($selectedSource === 'nationphoto' || $selectedSource === 'all') {
-           // $data = array_merge($data, $this->nationPhotoCrawler->fetchData());
-        }
-
-        if ($selectedSource === 'laboargentique' || $selectedSource === 'all') {
-           // $data = array_merge($data, $this->laboArgentiqueCrawler->fetchData());
+        foreach ($sourceMapping as $source) {
+            $crawler = $this->buildCrawler($source);
+            $data = array_merge($data, $crawler ? $crawler->fetchData() : []);
         }
 
         $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
         $progressBar->start();
         foreach ($data as $item) {
             $this->rawProductRepository->save($item);
+            $this->priceService->createAndSavePrice($item);
             $progressBar->advance();
         }
-
-        $data = $this->rawProductRepository->findAll();
-        foreach ($data as $item) {
-           $this->priceService->createAndSavePrice($item);
-        } 
 
         $this->em->flush();
         $progressBar->finish();
         $io->writeln(' - Completed !');
         $io->success('Data fetched successfully !');
         return Command::SUCCESS;
+    }
+    
+     /**
+      * @param  Seller $seller
+      * @return AbstractCrawler|null
+      */
+    private function buildCrawler(Seller $seller): ?AbstractCrawler
+    {
+        $crawlerClass = str_replace(' ', '', $seller->getName());
+        $crawlerFullClassName = AbstractCrawler::getNamespace() . '\\' . $crawlerClass . 'Crawler';
+        return class_exists($crawlerFullClassName) ? new $crawlerFullClassName($this->sellerRepository) : null;
     }
 }

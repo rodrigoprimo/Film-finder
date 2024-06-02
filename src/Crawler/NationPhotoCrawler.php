@@ -8,7 +8,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 final class NationPhotoCrawler extends AbstractCrawler
 {
-    const SELLER_NAME = 'Nation Photo';
+    protected string $sellerName = 'Nation Photo';
     protected string $url = 'https://www.nationphoto.com/fr/132-films-135';
 
     /**
@@ -31,7 +31,7 @@ final class NationPhotoCrawler extends AbstractCrawler
         $productPrice = str_replace(',', '.', $node->filter('.price')->text());
         $isAvailable = empty($node->filter('.product-flags')->text());
         $productUrl = $node->filter('.thumbnail-container > a')->attr('href');
-        $seller = $this->sellerRepository->findOneBy(['name' => self::SELLER_NAME]);
+        $seller = $this->getSeller();
 
         return new RawProduct($productName, (float) $productPrice, $isAvailable, $productUrl, $seller);
     }

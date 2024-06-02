@@ -3,9 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\Brand;
-use App\Enum\BrandEnum;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Stringable;
 
 /**
  * @extends ServiceEntityRepository<Brand>
@@ -15,7 +15,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
  * @method Brand[]    findAll()
  * @method Brand[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
-class BrandRepository extends ServiceEntityRepository
+class BrandRepository extends ServiceEntityRepository implements Stringable
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -29,6 +29,10 @@ class BrandRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
+    }
+
+    public function __toString(){
+        return 'brand';
     }
 
     //    /**

@@ -9,7 +9,7 @@ use Symfony\Component\DomCrawler\Crawler;
 final class LaboArgentiqueCrawler extends AbstractCrawler
 {
 
-    const SELLER_NAME = 'Labo Argentique';
+    protected string $sellerName = 'Labo Argentique';
     protected string $url = 'https://labo-argentique.com/10-pellicule-photo';
 
     /**
@@ -32,7 +32,7 @@ final class LaboArgentiqueCrawler extends AbstractCrawler
         $productPrice = str_replace(',', '.', $node->filter('.product-price-and-shipping span:nth-of-type(2)')->text());
         $isAvailable = !preg_match('/disabled/', $node->filter('.btn-quick_add_cart')->attr('class'));
         $productUrl = $node->filter('.product-thumbnail > a')->attr('href');
-        $seller = $this->sellerRepository->findOneBy(['name' => self::SELLER_NAME]);
+        $seller = $this->getSeller();
 
         return new RawProduct($productName, (float) $productPrice, $isAvailable, $productUrl, $seller);
     }

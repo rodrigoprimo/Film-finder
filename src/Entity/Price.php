@@ -13,6 +13,7 @@ class Price
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Ignore] // Ignore property when denormalized
     public ?int $id = null;
 
     #[SerializedName('price')]
