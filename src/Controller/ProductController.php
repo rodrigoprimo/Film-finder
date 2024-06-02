@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Model\FilterModel;
 use App\Entity\Product;
 use App\Form\SearchType;
-use App\Manager\ProductManager;
+use App\Repository\ProductRepository;
 use Symfony\UX\Turbo\TurboBundle;
 use App\Service\PriceService;
 use Knp\Component\Pager\PaginatorInterface;
@@ -18,7 +18,7 @@ class ProductController extends AbstractController
 {
     #[Route('/', name: 'app_index')]
     public function index(
-        ProductManager $productManager,
+        ProductRepository $productRepository,
         PaginatorInterface $paginator,
         Request $request
     ): Response {
@@ -29,7 +29,7 @@ class ProductController extends AbstractController
         $filter->sort = $request->query->get('sort') ?? 'name';
         $filter->direction = $request->query->get('direction') ?? 'ASC';
 
-        $products = $productManager->findWithFilters($filter);
+        $products = $productRepository->findWithFilters($filter);
         $limit = 10;
 
         $pagination = $paginator->paginate(
