@@ -18,7 +18,7 @@
 						{% set formatRowSpan = formatRowSpan + (parent|length + 1) %}
 					{% endfor %}
 					<tr class='text-center align-middle'>
-						<td rowspan="{{formatRowSpan > 2 ? formatRowSpan : 2 }}">{{key}}</td>
+						<td rowspan="{{formatRowSpan > 2 ? formatRowSpan : 2 }}">{{key is empty ? 'OTHER FORMAT(S)' : key }}</td>
 					</tr>
 					{% for key, seller in format %}
 						<tr class='text-center align-middle'>

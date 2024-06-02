@@ -52,7 +52,7 @@ class ProductController extends AbstractController
         PriceService $priceService
     ): Response {
         $stockName = $stock->getFullName();
-        $prices = $priceService->getStockByFormat($stock->getId());
+        $prices = $priceService->sortStockByFormat($stock->getId());
 
         $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
         return $this->render('component/_details.stream.html.twig', [

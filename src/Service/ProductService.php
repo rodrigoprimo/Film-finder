@@ -4,29 +4,30 @@ namespace App\Service;
 
 use App\Entity\Price;
 use App\Entity\Product;
-use TeamTNT\TNTSearch\TNTSearch;
 use App\Repository\PriceRepository;
 use App\Repository\SellerRepository;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
-use Doctrine\Common\Collections\Collection;
 use Symfony\Component\BrowserKit\HttpBrowser;
-use Doctrine\Common\Collections\ArrayCollection;
-use App\Contract\Manager\ProductManagerInterface;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ProductService
 {
+    /**
+     * @param  ParameterBagInterface  $parameters
+     * @param  ProductRepository      $productRepository
+     * @param  PriceRepository        $priceRepository
+     * @param  SellerRepository       $sellerRepository
+     * @param  EntityManagerInterface $entityManager
+     * @param  DenormalizerInterface  $denormalizer
+     */
     public function __construct(
         private ParameterBagInterface $parameters,
-        private ProductManagerInterface $productManager,
         private ProductRepository $productRepository,
         private PriceRepository $priceRepository,
         private SellerRepository $sellerRepository,
         private EntityManagerInterface $entityManager,
-        private DenormalizerInterface $denormalizer
     ) {
     }
 

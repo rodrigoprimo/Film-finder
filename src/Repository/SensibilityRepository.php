@@ -31,18 +31,6 @@ class SensibilityRepository extends ServiceEntityRepository
         }
     }
 
-    public function importAll()
-    {
-        $sensibilities = SensibilityEnum::getAllChoices();
-        foreach ($sensibilities as $iso) {
-            $sensibility = new Sensibility();
-            $sensibility->setSensibility($iso);
-            $this->save($sensibility);
-        }
-
-        $this->getEntityManager()->flush();
-    }
-
     //    /**
     //     * @return Sensibility[] Returns an array of Sensibility objects
     //     */

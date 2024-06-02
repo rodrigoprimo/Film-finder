@@ -16,6 +16,14 @@ class PriceService
 {
     public TNTSearch $tntSearch;
 
+    /**
+     * @param  ParameterBagInterface $parameters
+     * @param  FormatRepository      $formatRepository
+     * @param  PriceRepository       $priceRepository
+     * @param  SellerRepository      $sellerRepository
+     * @param  ProductRepository     $productRepository
+     * @param  DataExtractionService $dataExtractionService
+     */
     public function __construct(
         private ParameterBagInterface $parameters,
         private FormatRepository $formatRepository,
@@ -27,6 +35,9 @@ class PriceService
         $this->tntSearch = $this->initTNTSearch();
     }
 
+    /**
+     * @return TNTSearch
+     */
     public function initTNTSearch(): TNTSearch
     {
         $tntSearch = new TNTSearch();
@@ -35,44 +46,42 @@ class PriceService
         return $tntSearch;
     }
 
+    /**
+     * @param  Price      $price
+     * @return array|null
+     */
     public function matchProduct(Price $price): ?array
     {
         $match = $this->tntSearch->search(strtolower($price->getLabel()), 3);
         return !empty($match) && !empty($match['ids']) ? $match['ids'] : null;
     }
 
-    public function createAndSavePrice(RawProduct $item){
+    /**
+     * @param  RawProduct $item
+     * @return void
+     */
+    public function createAndSavePrice(RawProduct $item): void
+    {
         $price = $this->dataExtractionService->extractValues($item);
         $productId = $this->matchProduct($price);
         if ($productId) {
             $product = $this->productRepository->findOneById($productId[0]);
             $price->setProduct($product);
-            $this->priceRepository->save($price);       
+            $this->priceRepository->save($price);
         }
     }
-       
-    public function getStockByFormat(int $productId)
+
+    /**
+     * @param  integer $productId
+     * @return array
+     */
+    public function sortStockByFormat(int $productId): array
     {
-        $stockByFormat = [];
-        foreach ($this->formatRepository->findAll() as $format) {
-            $formatName = $format->getFormat();
-            foreach ($this->sellerRepository->findAll() as $seller) {
-                $queryBuilder = $this->priceRepository->createQueryBuilder('p');
-                $queryBuilder->andWhere('p.product = :productId')
-                    ->andWhere('p.format = :format')
-                    ->andWhere('p.seller = :sellerId')
-                    ->setParameter('productId', $productId)
-                    ->setParameter('format', $formatName)
-                    ->setParameter('sellerId', $seller->getId());
-
-                $results = $queryBuilder->getQuery()->getResult();
-
-                if (!empty($results)) {
-                    $stockByFormat[$formatName][$seller->getName()] = $results;
-                }
-            }
+        $prices = $this->priceRepository->findBy(['product' => $productId]);
+        $sortedPrices = [];
+        foreach ($prices as $price) {
+            $sortedPrices[$price->getFormat()][$price->getSeller()->getName()][] = $price;
         }
-
-        return $stockByFormat;
+        return $sortedPrices;
     }
 }

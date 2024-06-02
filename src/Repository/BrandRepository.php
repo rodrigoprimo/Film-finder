@@ -31,18 +31,6 @@ class BrandRepository extends ServiceEntityRepository
         }
     }
 
-    public function importAll()
-    {
-        $brands = BrandEnum::getAllChoices();
-        foreach ($brands as $brandName) {
-            $brand = new Brand();
-            $brand->setName($brandName);
-            $this->save($brand);
-        }
-
-        $this->getEntityManager()->flush();
-    }
-
     //    /**
     //     * @return Brand[] Returns an array of Brand objects
     //     */
