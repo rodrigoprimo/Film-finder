@@ -83,7 +83,7 @@ class FetchFilmDataCommand extends Command
         $this->em->flush();
         $progressBar->finish();
         $io->writeln(' - Completed !');
-        $io->success('Data fetched successfully ! 📸🚀');
+        $io->success('Data fetched successfully ! 📸 🚀');
         return Command::SUCCESS;
     }
     

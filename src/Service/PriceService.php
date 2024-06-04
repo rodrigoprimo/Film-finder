@@ -8,8 +8,9 @@ use App\Entity\RawProduct;
 use TeamTNT\TNTSearch\TNTSearch;
 use App\Repository\PriceRepository;
 use App\Repository\FormatRepository;
-use App\Repository\ProductRepository;
 use App\Repository\SellerRepository;
+use App\Repository\ProductRepository;
+use TeamTNT\TNTSearch\Stemmer\PorterStemmer;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class PriceService
@@ -42,8 +43,22 @@ class PriceService
     {
         $tntSearch = new TNTSearch();
         $tntSearch->loadConfig($this->parameters->get('TNTSearch'));
+        $this->createTNTSearchIndex($tntSearch);
         $tntSearch->selectIndex("analog_finder.index");
+        echo 'TNT Search analog_finder index initialized.' . PHP_EOL;
         return $tntSearch;
+    }
+
+    /**
+     * @param  TNTSearch $tntSearch
+     * @return void
+     */
+    public function createTNTSearchIndex(TNTSearch $tntSearch): void
+    {
+        $indexer = $tntSearch->createIndex('analog_finder.index');
+        $tntSearch->setStemmer(new PorterStemmer());
+        $indexer->query('SELECT id, name, format, brand FROM product;');
+        $indexer->run();
     }
 
     /**
