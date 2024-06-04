@@ -3,9 +3,12 @@
 namespace App\Entity;
 
 use App\Repository\ProductRepository;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\SerializedName;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 class Product
@@ -13,41 +16,56 @@ class Product
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $name = null;
-
-    #[ORM\Column]
-    private ?float $price = null;
+    public ?int $id = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $reference = null;
-
-    #[ORM\Column]
-    private ?bool $isAvailable = null;
+    public ?string $name = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $sensibility = null;
+    public ?string $iso = null;
+
+    #[SerializedName('formats')]
+    #[ORM\Column(length: 255, nullable: true)]
+    public ?string $format = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $format = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $type = null;
+    public ?string $process = null;
 
     #[ORM\Column(nullable: true)]
-    private ?int $poses = null;
+    public ?string $poses = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $brand = null;
+    #[SerializedName('make')]
+    #[ORM\Column(length: 255, nullable: true)]
+    public ?string $brand = null;
 
-    #[ORM\ManyToMany(targetEntity: Seller::class, inversedBy: 'products')]
-    private Collection $seller;
+    #[ORM\Column]
+    public ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column]
+    public ?\DateTimeImmutable $updatedAt = null;
+
+    #[ORM\OneToMany(mappedBy: 'product', targetEntity: Price::class, cascade: ['persist'])]
+    public Collection $prices;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    public ?string $base = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    public ?string $origin = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    public ?string $details = null;
+
+    #[ORM\ManyToMany(targetEntity: PriceHistory::class, mappedBy: 'product')]
+    public Collection $priceHistories;
+
 
     public function __construct()
     {
-        $this->seller = new ArrayCollection();
+        $this->prices = new ArrayCollection();
+        $this->createdAt = new DateTimeImmutable();
+        $this->updatedAt = new DateTimeImmutable();
+        $this->priceHistories = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -60,57 +78,21 @@ class Product
         return $this->name;
     }
 
-    public function setName(string $name): self
+    public function setName(?string $name)
     {
         $this->name = $name;
 
         return $this;
     }
 
-    public function getPrice(): ?float
+    public function getIso(): ?string
     {
-        return $this->price;
+        return $this->iso;
     }
 
-    public function setPrice(float $price): self
+    public function setIso(?string $iso): self
     {
-        $this->price = $price;
-
-        return $this;
-    }
-
-    public function getReference(): ?string
-    {
-        return $this->reference;
-    }
-
-    public function setReference(?string $reference): self
-    {
-        $this->reference = $reference;
-
-        return $this;
-    }
-
-    public function isIsAvailable(): ?bool
-    {
-        return $this->isAvailable;
-    }
-
-    public function setIsAvailable(bool $isAvailable): self
-    {
-        $this->isAvailable = $isAvailable;
-
-        return $this;
-    }
-
-    public function getSensibility(): ?string
-    {
-        return $this->sensibility;
-    }
-
-    public function setSensibility(?string $sensibility): self
-    {
-        $this->sensibility = $sensibility;
+        $this->iso = $iso;
 
         return $this;
     }
@@ -127,24 +109,24 @@ class Product
         return $this;
     }
 
-    public function getType(): ?string
+    public function getProcess(): ?string
     {
-        return $this->type;
+        return $this->process;
     }
 
-    public function setType(?string $type): self
+    public function setProcess(?string $process): self
     {
-        $this->type = $type;
+        $this->process = $process;
 
         return $this;
     }
 
-    public function getPoses(): ?int
+    public function getPoses(): ?string
     {
         return $this->poses;
     }
 
-    public function setPoses(?int $poses): self
+    public function setPoses(?string $poses): self
     {
         $this->poses = $poses;
 
@@ -156,34 +138,133 @@ class Product
         return $this->brand;
     }
 
-    public function setBrand(string $brand): self
+    public function setBrand(?string $brand): self
     {
         $this->brand = $brand;
 
         return $this;
     }
 
-    /**
-     * @return Collection<int, Seller>
-     */
-    public function getSeller(): Collection
+
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->seller;
+        return $this->createdAt;
     }
 
-    public function addSeller(Seller $seller): self
+    public function setCreatedAt(\DateTimeImmutable $createdAt): self
     {
-        if (!$this->seller->contains($seller)) {
-            $this->seller->add($seller);
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(\DateTimeImmutable $updatedAt): self
+    {
+        $this->updatedAt = $updatedAt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Price>
+     */
+    public function getPrices(): Collection
+    {
+        return $this->prices;
+    }
+
+    public function addPrice(Price $price): self
+    {
+        if (!$this->prices->contains($price)) {
+            $this->prices->add($price);
+            $price->setProduct($this);
         }
 
         return $this;
     }
 
-    public function removeSeller(Seller $seller): self
+    public function removePrice(Price $price): self
     {
-        $this->seller->removeElement($seller);
+        if ($this->prices->removeElement($price)) {
+            // set the owning side to null (unless already changed)
+            if ($price->getProduct() === $this) {
+                $price->setProduct(null);
+            }
+        }
 
         return $this;
+    }
+
+    public function getBase(): ?string
+    {
+        return $this->base;
+    }
+
+    public function setBase(?string $base): static
+    {
+        $this->base = $base;
+
+        return $this;
+    }
+
+    public function getOrigin(): ?string
+    {
+        return $this->origin;
+    }
+
+    public function setOrigin(?string $origin): static
+    {
+        $this->origin = $origin;
+
+        return $this;
+    }
+
+    public function getDetails(): ?string
+    {
+        return $this->details;
+    }
+
+    public function setDetails(?string $details): static
+    {
+        $this->details = $details;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, PriceHistory>
+     */
+    public function getPriceHistories(): Collection
+    {
+        return $this->priceHistories;
+    }
+
+    public function addPriceHistory(PriceHistory $priceHistory): static
+    {
+        if (!$this->priceHistories->contains($priceHistory)) {
+            $this->priceHistories->add($priceHistory);
+            $priceHistory->addProduct($this);
+        }
+
+        return $this;
+    }
+
+    public function removePriceHistory(PriceHistory $priceHistory): static
+    {
+        if ($this->priceHistories->removeElement($priceHistory)) {
+            $priceHistory->removeProduct($this);
+        }
+
+        return $this;
+    }
+
+    public function getFullName()
+    {
+        return $this->getBrand() . ' ' . $this->getName();
     }
 }

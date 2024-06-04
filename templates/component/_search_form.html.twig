@@ -1,0 +1,20 @@
+<div class="d-flex align-items-start" data-controller='search-form'>
+	{{form_start(form)}}
+	<div class="d-flex flex-column">
+		{{form_row(form.q)}}
+		{{form_row(form.isAvailable)}}
+		{{form_row(form.sensibility)}}
+		{{form_row(form.format)}}
+		<div class="d-flex align-items-end">
+
+			<div class="col-9">{{form_row(form.brand)}}</div>
+			<div class="col-5">
+				<a href="{{path('app_index')}}">
+					<button class='mb-1 ms-2'>All</button>
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+{{form_end(form)}}
+

@@ -1,0 +1,54 @@
+<turbo-stream action='update' target='main-table'>
+	<template>
+		<div class="d-flex align-items-center justify-content-between">	
+		<p>
+			<strong>{{ pagination.getTotalItemCount }} References found</strong>
+		</p>
+				<div>{{ knp_pagination_render(pagination) }}</div>
+		</div>
+		<div class="scrollable table-container">
+			<table class="table">
+				<thead>
+					<th>{{ knp_pagination_sortable(pagination, 'Item', 'name', {'direction': 'desc'}) }}</th>
+					<th class='text-center'>Seller</th>
+					<th class='text-center'>Evolution</th>
+					<th class='text-center'>Price</th>
+					<th class='text-center' {% if pagination.isSorted(['pr.isAvailable	']) %} class="sorted" {% endif %}>
+						{{ knp_pagination_sortable(pagination, 'Available', 'prices.is_available') }}
+					</th>
+					<th class='text-center'>Last Update</th>
+				</thead>
+				<tbody>
+					{% for item in pagination %}
+						<tr>
+							<th class='align-middle'>
+								<a href="{{path('app_item_details', {stock: item.id})}}" class='product-name'>{{item.brand ~ ' '~ item.name}}</a>
+							</th>
+							<th class='text-center align-middle'>	
+								{% set seller_label = item.prices|length > 1 ? 'sellers' : 'seller' %}
+								<span class="badge text-bg-warning seller-count">{{ item.prices|unique_sellers_count ~ ' ' ~ seller_label}}</span>
+							</th>
+							<td class='text-center align-middle'>
+								{# {% if item.prices is not empty and item.prices.get(0).previousPrice is same as item.prices.get(0).currentPrice  %}
+									<span style="color:#1631f7;; font-size: 20px;">=</span>
+								{% elseif item.prices is not empty and item.prices.get(0).previousPrice < item.prices.get(0).currentPrice %}
+									<i class="bi bi-arrow-up-short" style="color:#ff1749; font-size: 20px;"></i>
+								{% else %}
+									<i class="bi bi-arrow-down-short" style="color:#86de02; font-size: 20px;"></i>
+								{% endif %} #}
+							</td>
+							<td class='text-center align-middle'>
+							{{price_range(item.prices)}}
+							</td>
+							<td class='text-center align-middle'>
+									<i class="bi bi-circle-fill" style="color:{{ item.prices|is_available ? '#86de02' : '#ff1749'}}; font-size: 12px;"></i>
+									<br>
+							</td>
+							<th class='text-center text-muted date-small align-middle'>{{item.updatedAt|date('d/m/Y H:i:s')}}</th>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</template>
+</turbo-stream>

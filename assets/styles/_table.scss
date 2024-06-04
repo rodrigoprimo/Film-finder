@@ -1,0 +1,11 @@
+.scrollable {
+    overflow-y: scroll;
+    height: 40vh;
+}
+
+.table {
+font-size: 13px;
+    th {
+        padding: 0 !important;
+    }
+}
