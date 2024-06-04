@@ -18,6 +18,10 @@ class SellerFixtures extends Fixture implements FixtureGroupInterface
         'Amazon' => 'https://www.amazon.fr/'
     );
 
+    /**
+     * @param  ObjectManager $manager
+     * @return void
+     */
     public function load(ObjectManager $manager): void
     {
         foreach (self::SELLER_LIST as $key => $value) {
@@ -33,6 +37,9 @@ class SellerFixtures extends Fixture implements FixtureGroupInterface
         $manager->flush();
     }
 
+    /**
+     * @return array
+     */
     public static function getGroups(): array
     {
         return ['seller'];

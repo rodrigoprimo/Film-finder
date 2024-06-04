@@ -2,10 +2,10 @@
 
 namespace App\Entity;
 
-use App\Repository\SellerRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\SellerRepository;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
 
 #[ORM\Entity(repositoryClass: SellerRepository::class)]
 class Seller
@@ -13,16 +13,16 @@ class Seller
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $name = null;
+    public ?string $name = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $url = null;
+    public ?string $url = null;
 
     #[ORM\OneToMany(mappedBy: 'seller', targetEntity: Price::class)]
-    private Collection $prices;
+    public Collection $prices;
 
     public function __construct()
     {
@@ -59,9 +59,6 @@ class Seller
     }
 
 
-    /**
-     * @return Collection<int, Price>
-     */
     public function getPrices(): Collection
     {
         return $this->prices;
@@ -88,5 +85,10 @@ class Seller
 
         return
         $this;
+    }
+
+    public function __toString()
+    {
+        return $this->getName();
     }
 }

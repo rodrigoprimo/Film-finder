@@ -14,7 +14,7 @@ parameters:
         database: '%env(DB_NAME)%'
         username: '%env(DB_USER)%'
         password: '%env(DB_PASSWORD)%'
-        storage: './var/tntsearch/'
+        storage: '%kernel.project_dir%/var/tntsearch/'
 
 services:
     # default configuration for services in *this* file
@@ -33,3 +33,6 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    Symfony\Component\BrowserKit\HttpBrowser:
+        public: true

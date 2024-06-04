@@ -8,63 +8,25 @@ use App\Repository\PriceRepository;
 use App\Repository\SellerRepository;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\DomCrawler\Crawler;
-use Doctrine\Common\Collections\Collection;
-use Symfony\Component\BrowserKit\HttpBrowser;
-use Doctrine\Common\Collections\ArrayCollection;
-use App\Contract\Manager\ProductManagerInterface;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ProductService
 {
+    /**
+     * @param  ParameterBagInterface  $parameters
+     * @param  ProductRepository      $productRepository
+     * @param  PriceRepository        $priceRepository
+     * @param  SellerRepository       $sellerRepository
+     * @param  EntityManagerInterface $entityManager
+     * @param  DenormalizerInterface  $denormalizer
+     */
     public function __construct(
         private ParameterBagInterface $parameters,
-        private ProductManagerInterface $productManager,
         private ProductRepository $productRepository,
         private PriceRepository $priceRepository,
         private SellerRepository $sellerRepository,
         private EntityManagerInterface $entityManager,
-        private DenormalizerInterface $denormalizer
     ) {
-        $this->productManager = $productManager;
-        $this->productRepository = $productRepository;
-        $this->priceRepository = $priceRepository;
-        $this->sellerRepository = $sellerRepository;
-        $this->entityManager = $entityManager;
-    }
-
-    public function fetchReferenceFilmStock(): array
-    {
-        $client = new HttpBrowser();
-        $crawler = $client->request('GET', $this->parameters->get('wiki_filmstock_url'));
-        $headers = $crawler->filter('.mf-section-1 .wikitable tr')->first()->each(
-            function (Crawler $node) {
-                return $node->filter('th')->each(function (Crawler $node) {
-                    return strtolower($node->text());
-                });
-            }
-        );
-
-        $data = $crawler->filter('.wikitable tr')->each(
-            function (Crawler $node) {
-                return $node->filter('td')->each(function (Crawler $node) {
-                    return $node->text();
-                });
-            }
-        );
-
-        unset($data[0]);
-        foreach ($data as $stockKey => $stock) {
-            foreach ($stock as $key => $value) {
-                $stock[$headers[0][$key]] =  $stock[$key];
-                unset($stock[$key]);
-            }
-            $data[] = $stock;
-            unset($data[$stockKey]);
-        }
-        
-        return array_filter($data);
     }
 
     public function createOrUpdate(array $item): void

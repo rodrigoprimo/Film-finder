@@ -2,12 +2,11 @@
 
 namespace App\Form;
 
-use App\Dto\FilterDto;
-use App\Entity\Product;
-use App\Enum\BrandEnum;
-use App\Enum\FormatEnum;
-use App\Enum\SensibilityEnum;
+use App\Model\FilterModel;
+use App\Repository\BrandRepository;
+use App\Repository\FormatRepository;
 use Symfony\Component\Form\AbstractType;
+use App\Repository\SensibilityRepository;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -15,6 +14,23 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class SearchType extends AbstractType
 {
+    /**
+     * @param  SensibilityRepository $sensibilityRepository
+     * @param  BrandRepository       $brandRepository
+     * @param  FormatRepository      $formatRepository
+     */
+    public function __construct(
+        private SensibilityRepository $sensibilityRepository,
+        private BrandRepository $brandRepository,
+        private FormatRepository $formatRepository
+    ) {
+    }
+
+    /**
+     * @param  FormBuilderInterface $builder
+     * @param  array                $options
+     * @return void
+     */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -37,7 +53,7 @@ class SearchType extends AbstractType
             ->add('sensibility', ChoiceType::class, array(
                 'placeholder' => 'All',
                 'required' => false,
-                'choices' => SensibilityEnum::getAllChoices(),
+                'choices' => $this->sensibilityRepository->findAll(),
                 'row_attr' => array(
                     'class' => 'mb-1'
                 )
@@ -45,7 +61,7 @@ class SearchType extends AbstractType
             ->add('format', ChoiceType::class, array(
                 'placeholder' => 'All',
                 'required' => false,
-                'choices' => FormatEnum::getAllChoices(),
+                'choices' => $this->formatRepository->findAll(),
                 'row_attr' => array(
                     'class' => 'mb-1'
                 )
@@ -55,7 +71,7 @@ class SearchType extends AbstractType
                 ChoiceType::class,
                 array(
                     'required' => false,
-                    'choices' => BrandEnum::getAllChoices(),
+                    'choices' => $this->brandRepository->findAll(),
                     'placeholder' => 'All',
                     'row_attr' => array(
                         'class' => 'mb-1'
@@ -64,16 +80,23 @@ class SearchType extends AbstractType
             );
     }
 
+    /**
+     * @param  OptionsResolver $resolver
+     * @return void
+     */
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => FilterDto::class,
+            'data_class' => FilterModel::class,
             'method' => 'GET',
             'csrf_protection' => false,
             'allow_extra_fields' => true
         ]);
     }
 
+    /**
+     * @return void
+     */
     public function getBlockPrefix()
     {
         return '';

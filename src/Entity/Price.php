@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use App\Repository\PriceRepository;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ORM\Entity(repositoryClass: PriceRepository::class)]
@@ -12,50 +13,48 @@ class Price
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    #[Ignore] // Ignore property when denormalized
+    public ?int $id = null;
 
     #[SerializedName('price')]
     #[ORM\Column]
-    private ?float $currentPrice = null;
+    public ?float $currentPrice = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $currency = 'EUR';
+    public ?string $currency = 'EUR';
 
     #[ORM\ManyToOne(inversedBy: 'prices', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: true )]
-    private ?Product $product = null;
+    public ?Product $product = null;
 
+    #[Ignore] // Ignore property when denormalized
     #[ORM\ManyToOne(inversedBy: 'prices', cascade:['persist'])]
-    private ?Seller $seller = null;
+    public ?Seller $seller = null;
 
     #[ORM\Column]
-    private ?bool $isAvailable = null;
+    public ?bool $isAvailable = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $productUrl = null;
+    public ?string $productUrl = null;
 
     #[SerializedName('name')]
     #[ORM\Column(length: 255)]
-    private ?string $label = null;
+    public ?string $label = null;
 
     #[ORM\Column(nullable: true)]
-    private ?int $quantity = null;
+    public ?int $quantity = null;
 
     #[ORM\Column]
-    private bool $spool = false;
+    public bool $spool = false;
 
     #[ORM\Column(nullable: true)]
-    private ?float $spoolLength = null;
+    public ?float $spoolLength = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $format = null;
+    public ?string $format = null;
 
     #[ORM\Column(nullable: true)]
-    private ?int $poses = null;
-
-    public function __construct()
-    {
-    }
+    public ?int $poses = null;
 
     public function getId(): ?int
     {
