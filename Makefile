@@ -25,10 +25,10 @@ phpstan-baseline: ## Generates phpstan baseline file
 	php vendor/bin/phpstan analyse ./src --generate-baseline
 
 phpcs: ## Run PHP_CodeSniffer analysis
-	/home/hugo/.config/composer/vendor/bin/phpcs --standard=PSR12 --colors ./src 
+	php vendor/bin/phpcs --standard=PSR12 --colors ./src 
 
 phpcbf: ## Fix errors found by PHP_CodeSniffer analysis
-	/home/hugo/.config/composer/vendor/bin/phpcbf --standard=PSR12 --colors ./src
+	php vendor/bin/phpcbf --standard=PSR12 --colors ./src
 
 phpmetrics: ## Generate phpmetrics report
 	phpmetrics --report-html=public/metrics ./src

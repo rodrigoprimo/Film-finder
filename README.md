@@ -25,10 +25,20 @@ The `first-install` script runs the following tasks :
 
 ### Populating the database manually
 
-## Metrics
-The project relies on PHPMetrics in order to gather code quality insights. To build these metrics, run `make phpmetrics`  
+## Code quality and metrics
+The project uses **PHPStan** and **PHP_CodeSniffer** to maintain code quality.  
+Run static code analysis with `make phpstan`. The analysis configuration in defined in the `phpstan.neon` file.  
+Run `make phpcs` to detect violations of coding standards, and `make phpcbf` to automatically correct coding standard violations.  
+The coding standards analysis uses **PSR12** standards configuration.
+
+The project also relies on **PHPMetrics** in order to gather code quality and projects insights. To build these metrics, run `make phpmetrics`  
 and access the results on http://localhost/metrics/index.html
 
 ## CI/CD
 
-## Dependencies
+## Main dependencies
+- [KnpLabs/KnpPaginatorBundle](https://github.com/KnpLabs/KnpPaginatorBundle)
+- [phpmetrics/PhpMetrics](https://github.com/phpmetrics/PhpMetrics)
+- [phpstan/phpstan](https://github.com/phpstan/phpstan)
+- [squizlabs/PHP_CodeSniffer](https://github.com/squizlabs/PHP_CodeSniffer)
+- [teamtnt/tntsearch](https://github.com/teamtnt/tntsearch)
