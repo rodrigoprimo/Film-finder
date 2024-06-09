@@ -21,6 +21,12 @@ first-install:
 phpstan: ## Run phpstan
 	php vendor/bin/phpstan analyse ./src
 
+phpcs: ## Run PHP_CodeSniffer analysis
+	/home/hugo/.config/composer/vendor/bin/phpcs --standard=PSR12 --colors ./src 
+
+phpcbf: ## Fix errors found by PHP_CodeSniffer analysis
+	/home/hugo/.config/composer/vendor/bin/phpcbf --standard=PSR12 --colors ./src
+
 phpmetrics: ## Generate phpmetrics report
 	phpmetrics --report-html=public/metrics ./src
 

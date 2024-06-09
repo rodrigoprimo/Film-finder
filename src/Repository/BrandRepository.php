@@ -25,13 +25,14 @@ class BrandRepository extends ServiceEntityRepository implements Stringable
     public function save(Brand $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);
-        
+
         if ($flush) {
             $this->getEntityManager()->flush();
         }
     }
 
-    public function __toString(){
+    public function __toString()
+    {
         return 'brand';
     }
 

@@ -8,7 +8,6 @@ use Symfony\Component\DomCrawler\Crawler;
 
 final class LaboArgentiqueCrawler extends AbstractCrawler
 {
-
     protected string $sellerName = 'Labo Argentique';
     protected string $url = 'https://labo-argentique.com/10-pellicule-photo';
 

@@ -43,10 +43,11 @@ abstract class AbstractCrawler
         $client = new HttpBrowser();
         $this->crawler = $client->request('GET', $this->url . '?page=' . $page);
         $callback = Closure::fromCallable('static::parseHtml');
-        return $this->filterHtml()->each($callback); // Datas pour une page. 
+        return $this->filterHtml()->each($callback); // Datas pour une page.
     }
 
-    protected function getSeller(){
+    protected function getSeller()
+    {
         return $this->sellerRepository->findOneBy(['name' => $this->sellerName]);
     }
 
@@ -67,7 +68,8 @@ abstract class AbstractCrawler
         return $data;
     }
 
-    public static function getNamespace(){
+    public static function getNamespace()
+    {
         return __NAMESPACE__;
     }
 }

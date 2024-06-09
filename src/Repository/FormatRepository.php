@@ -25,13 +25,14 @@ class FormatRepository extends ServiceEntityRepository implements Stringable
     public function save(Format $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);
-        
+
         if ($flush) {
             $this->getEntityManager()->flush();
         }
     }
 
-    public function __toString(){
+    public function __toString()
+    {
         return 'format';
     }
 

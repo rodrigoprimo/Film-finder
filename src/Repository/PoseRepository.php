@@ -22,7 +22,8 @@ class PoseRepository extends ServiceEntityRepository implements Stringable
         parent::__construct($registry, Pose::class);
     }
 
-    public function __toString(){
+    public function __toString()
+    {
         return 'pose';
     }
 

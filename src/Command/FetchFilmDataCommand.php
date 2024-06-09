@@ -64,7 +64,9 @@ class FetchFilmDataCommand extends Command
 
         $io->writeln('Fetching data from ' . $sourceLabel . ' ...');
         $progressBar = new ProgressBar($output);
-        $sourceMapping = $selectedSource == 'all' ? $this->sellerRepository->findAll() : $this->sellerRepository->findByName($sourceLabel);
+        $sourceMapping = $selectedSource == 'all'
+        ? $this->sellerRepository->findAll()
+         : $this->sellerRepository->findByName($sourceLabel);
 
         $data = [];
         foreach ($sourceMapping as $source) {
@@ -86,7 +88,7 @@ class FetchFilmDataCommand extends Command
         $io->success('Data fetched successfully ! 📸 🚀');
         return Command::SUCCESS;
     }
-    
+
      /**
       * @param  Seller $seller
       * @return AbstractCrawler|null

@@ -9,7 +9,6 @@ use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 
 class SellerFixtures extends Fixture implements FixtureGroupInterface
 {
-
     public const SELLER_LIST = array(
         'Nation Photo' => 'https://www.nationphoto.com/',
         'Labo Argentique' => 'https://labo-argentique.com/',

@@ -55,15 +55,21 @@ class FetchFilmstockRefCommand extends Command
         try {
             foreach ($data as $item) {
                 $product = $this->denormalizer->denormalize($item, Product::class);
-                if(empty($this->productRepository->findBy(['name' => $product->getName(), 'brand' => $product->getBrand()]))){
+                if (
+                    empty($this->productRepository->findBy(
+                        [
+                        'name' => $product->getName(),
+                        'brand' => $product->getBrand()
+                        ]
+                    ))
+                ) {
                     $this->em->persist($product);
                     $newProductCount++;
-                }     
+                }
                 $progressBar->advance();
             }
 
             $this->em->flush();
-
         } catch (Exception $ex) {
             $io->error($ex->getMessage());
             $io->error('Something went wrong while fetching the data ...');
@@ -71,7 +77,10 @@ class FetchFilmstockRefCommand extends Command
         }
 
         $progressBar->finish();
-        $io->success(count($data) . ' available film stocks fetched with success from Wikipedia : '. $newProductCount .' new products saved to database ! 📷 🎞 ');
+        $io->success(
+            count($data) . ' available film stocks fetched with success from Wikipedia : '
+            . $newProductCount . ' new products saved to database ! 📷 🎞 '
+        );
         return Command::SUCCESS;
     }
 }

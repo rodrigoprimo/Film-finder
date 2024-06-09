@@ -53,5 +53,4 @@ class FilterModel
      * @var string|null
      */
     public ?string $reference;
-
 }

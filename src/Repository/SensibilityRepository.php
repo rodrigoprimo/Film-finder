@@ -26,13 +26,14 @@ class SensibilityRepository extends ServiceEntityRepository implements Stringabl
     public function save(Sensibility $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);
-        
+
         if ($flush) {
             $this->getEntityManager()->flush();
         }
     }
 
-    public function __toString(){
+    public function __toString()
+    {
         return 'sensibility';
     }
 

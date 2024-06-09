@@ -30,7 +30,8 @@ class RawProduct
     #[ORM\JoinColumn(nullable: false)]
     public ?Seller $seller = null;
 
-    public function __construct(string $name, float $price, bool $isAvailable, string $productUrl, Seller $seller){
+    public function __construct(string $name, float $price, bool $isAvailable, string $productUrl, Seller $seller)
+    {
         $this->name = $name;
         $this->price = $price;
         $this->isAvailable = $isAvailable;
@@ -102,6 +103,4 @@ class RawProduct
 
         return $this;
     }
-
-    
 }

@@ -24,7 +24,7 @@ class Price
     public ?string $currency = 'EUR';
 
     #[ORM\ManyToOne(inversedBy: 'prices', cascade: ['persist'])]
-    #[ORM\JoinColumn(nullable: true )]
+    #[ORM\JoinColumn(nullable: true)]
     public ?Product $product = null;
 
     #[Ignore] // Ignore property when denormalized
