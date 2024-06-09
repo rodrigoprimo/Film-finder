@@ -62,7 +62,11 @@ class TwigExtension extends AbstractExtension
         return in_array(true, $availableItem);
     }
 
-    public function getUniqueSellersCount(Collection $prices)
+    /**
+     * @param  Collection $prices
+     * @return integer
+     */
+    public function getUniqueSellersCount(Collection $prices): int
     {
         $uniqueSellers = [];
         foreach ($prices as $price) {

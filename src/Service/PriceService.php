@@ -6,8 +6,6 @@ use App\Entity\Price;
 use App\Entity\RawProduct;
 use TeamTNT\TNTSearch\TNTSearch;
 use App\Repository\PriceRepository;
-use App\Repository\FormatRepository;
-use App\Repository\SellerRepository;
 use App\Repository\ProductRepository;
 use TeamTNT\TNTSearch\Stemmer\PorterStemmer;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -18,17 +16,13 @@ class PriceService
 
     /**
      * @param  ParameterBagInterface $parameters
-     * @param  FormatRepository      $formatRepository
      * @param  PriceRepository       $priceRepository
-     * @param  SellerRepository      $sellerRepository
      * @param  ProductRepository     $productRepository
      * @param  DataExtractionService $dataExtractionService
      */
     public function __construct(
         private ParameterBagInterface $parameters,
-        private FormatRepository $formatRepository,
         private PriceRepository $priceRepository,
-        private SellerRepository $sellerRepository,
         private ProductRepository $productRepository,
         private DataExtractionService $dataExtractionService
     ) {
@@ -62,7 +56,7 @@ class PriceService
 
     /**
      * @param  Price      $price
-     * @return array|null
+     * @return array<string>|null
      */
     public function matchProduct(Price $price): ?array
     {
@@ -87,7 +81,7 @@ class PriceService
 
     /**
      * @param  integer $productId
-     * @return array
+     * @return array<Price>
      */
     public function sortStockByFormat(int $productId): array
     {
@@ -96,6 +90,7 @@ class PriceService
         foreach ($prices as $price) {
             $sortedPrices[$price->getFormat()][$price->getSeller()->getName()][] = $price;
         }
+        /** @var array<Price> $sortedPrices */
         return $sortedPrices;
     }
 }

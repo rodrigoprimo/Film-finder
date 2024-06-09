@@ -97,6 +97,7 @@ class FetchFilmDataCommand extends Command
     {
         $crawlerClass = str_replace(' ', '', $seller->getName());
         $crawlerFullClassName = AbstractCrawler::getNamespace() . '\\' . $crawlerClass . 'Crawler';
+
         return class_exists($crawlerFullClassName) ? new $crawlerFullClassName($this->sellerRepository) : null;
     }
 }

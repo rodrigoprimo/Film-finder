@@ -28,7 +28,7 @@ class SearchType extends AbstractType
 
     /**
      * @param  FormBuilderInterface $builder
-     * @param  array                $options
+     * @param  array<mixed>        $options
      * @return void
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -95,9 +95,9 @@ class SearchType extends AbstractType
     }
 
     /**
-     * @return void
+     * @return string
      */
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return '';
     }

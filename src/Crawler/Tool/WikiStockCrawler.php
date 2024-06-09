@@ -2,6 +2,7 @@
 
 namespace App\Crawler\Tool;
 
+use App\Entity\RawProduct;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\BrowserKit\HttpBrowser;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -19,7 +20,7 @@ class WikiStockCrawler
     }
 
     /**
-     * @return array
+     * @return array<RawProduct>
      */
     public function fetchReferenceFilmStock(): array
     {
@@ -32,7 +33,7 @@ class WikiStockCrawler
 
     /**
      * @param  Crawler $crawler
-     * @return array
+     * @return array<string>
      */
     private function getTableHeaders(Crawler $crawler): array
     {
@@ -47,7 +48,7 @@ class WikiStockCrawler
 
     /**
      * @param  Crawler $crawler
-     * @return array
+     * @return array<mixed>
      */
     private function getStockData(Crawler $crawler): array
     {
@@ -61,12 +62,13 @@ class WikiStockCrawler
     }
 
     /**
-     * @param  array $headers
-     * @param  array $rawStockData
-     * @return array
+     * @param  array<string> $headers
+     * @param  array<mixed> $rawStockData
+     * @return array<RawProduct>
      */
     private function buildStockArray(array $headers, array $rawStockData): array
     {
+        $data = [];
         unset($rawStockData[0]);
         foreach ($rawStockData as $stockKey => $stock) {
             foreach ($stock as $key => $value) {

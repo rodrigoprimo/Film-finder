@@ -37,7 +37,7 @@ class SellerFixtures extends Fixture implements FixtureGroupInterface
     }
 
     /**
-     * @return array
+     * @return array<string>
      */
     public static function getGroups(): array
     {

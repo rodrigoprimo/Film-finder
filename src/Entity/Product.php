@@ -78,7 +78,7 @@ class Product
         return $this->name;
     }
 
-    public function setName(?string $name)
+    public function setName(?string $name): self
     {
         $this->name = $name;
 
@@ -263,7 +263,7 @@ class Product
         return $this;
     }
 
-    public function getFullName()
+    public function getFullName(): string
     {
         return $this->getBrand() . ' ' . $this->getName();
     }

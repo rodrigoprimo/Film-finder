@@ -17,7 +17,7 @@ class StockModel
     /**
      * Get the value of fullLabel
      */
-    public function getFullLabel()
+    public function getFullLabel(): ?string
     {
         return $this->fullLabel;
     }
@@ -27,7 +27,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setFullLabel($fullLabel)
+    public function setFullLabel(?string $fullLabel): self
     {
         $this->fullLabel = $fullLabel;
 
@@ -37,7 +37,7 @@ class StockModel
     /**
      * Get the value of name
      */
-    public function getName()
+    public function getName(): ?string
     {
         return $this->name;
     }
@@ -47,7 +47,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setName($name)
+    public function setName(?string $name): self
     {
         $this->name = $name;
 
@@ -57,7 +57,7 @@ class StockModel
     /**
      * Get the value of brand
      */
-    public function getBrand()
+    public function getBrand(): ?string
     {
         return $this->brand;
     }
@@ -67,7 +67,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setBrand($brand)
+    public function setBrand(?string $brand): self
     {
         $this->brand = $brand;
 
@@ -75,19 +75,19 @@ class StockModel
     }
 
     /**
-     * Get the value of iso
+     * Get the value of sensibility
      */
-    public function getSensibility()
+    public function getSensibility(): ?string
     {
         return $this->sensibility;
     }
 
     /**
-     * Set the value of iso
+     * Set the value of sensibility
      *
      * @return  self
      */
-    public function setSensibility($sensibility)
+    public function setSensibility(?string $sensibility): self
     {
         $this->sensibility = $sensibility;
 
@@ -97,7 +97,7 @@ class StockModel
     /**
      * Get the value of format
      */
-    public function getFormat()
+    public function getFormat(): ?string
     {
         return $this->format;
     }
@@ -107,7 +107,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setFormat($format)
+    public function setFormat(?string $format): self
     {
         $this->format = $format;
 
@@ -117,7 +117,7 @@ class StockModel
     /**
      * Get the value of poses
      */
-    public function getPoses()
+    public function getPoses(): ?string
     {
         return $this->poses;
     }
@@ -127,7 +127,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setPoses($poses)
+    public function setPoses(?string $poses): self
     {
         $this->poses = $poses;
 
@@ -137,7 +137,7 @@ class StockModel
     /**
      * Get the value of quantity
      */
-    public function getQuantity()
+    public function getQuantity(): int
     {
         return $this->quantity;
     }
@@ -147,7 +147,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setQuantity($quantity)
+    public function setQuantity(int $quantity): self
     {
         $this->quantity = $quantity;
 
@@ -157,7 +157,7 @@ class StockModel
     /**
      * Get the value of spool
      */
-    public function getSpool()
+    public function getSpool(): bool
     {
         return $this->spool;
     }
@@ -167,7 +167,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setSpool($spool)
+    public function setSpool(bool $spool): self
     {
         $this->spool = $spool;
 
@@ -177,7 +177,7 @@ class StockModel
     /**
      * Get the value of spoolLength
      */
-    public function getSpoolLength()
+    public function getSpoolLength(): ?string
     {
         return $this->spoolLength;
     }
@@ -187,7 +187,7 @@ class StockModel
      *
      * @return  self
      */
-    public function setSpoolLength($spoolLength)
+    public function setSpoolLength(?string $spoolLength): self
     {
         $this->spoolLength = $spoolLength;
 

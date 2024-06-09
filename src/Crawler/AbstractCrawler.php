@@ -3,6 +3,7 @@
 namespace App\Crawler;
 
 use Closure;
+use App\Entity\Seller;
 use App\Entity\RawProduct;
 use App\Repository\SellerRepository;
 use Symfony\Component\DomCrawler\Crawler;
@@ -36,7 +37,7 @@ abstract class AbstractCrawler
 
     /**
      * @param  integer $page
-     * @return array
+     * @return array<Rawproduct>
      */
     protected function parseStorePage(int $page = 1): array
     {
@@ -46,13 +47,16 @@ abstract class AbstractCrawler
         return $this->filterHtml()->each($callback); // Datas pour une page.
     }
 
-    protected function getSeller()
+    /**
+     * @return Seller
+     */
+    protected function getSeller(): Seller
     {
         return $this->sellerRepository->findOneBy(['name' => $this->sellerName]);
     }
 
     /**
-     * @return array
+     * @return array<RawProduct>
      */
     public function fetchData(): array
     {
@@ -68,7 +72,10 @@ abstract class AbstractCrawler
         return $data;
     }
 
-    public static function getNamespace()
+    /**
+     * @return string
+     */
+    public static function getNamespace(): string
     {
         return __NAMESPACE__;
     }

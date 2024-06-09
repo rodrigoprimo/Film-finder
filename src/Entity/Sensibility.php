@@ -35,6 +35,6 @@ class Sensibility
 
     public function __toString()
     {
-        return $this->getSensibility();
+        return (string) $this->getSensibility();
     }
 }

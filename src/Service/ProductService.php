@@ -13,27 +13,22 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 class ProductService
 {
     /**
-     * @param  ParameterBagInterface  $parameters
      * @param  ProductRepository      $productRepository
-     * @param  PriceRepository        $priceRepository
      * @param  SellerRepository       $sellerRepository
      * @param  EntityManagerInterface $entityManager
-     * @param  DenormalizerInterface  $denormalizer
      */
     public function __construct(
-        private ParameterBagInterface $parameters,
         private ProductRepository $productRepository,
-        private PriceRepository $priceRepository,
         private SellerRepository $sellerRepository,
         private EntityManagerInterface $entityManager,
     ) {
     }
 
-    public function createOrUpdate(array $item): void
+    /* public function createOrUpdate(array $item): void
     {
         $seller = $this->sellerRepository->findOneBy(array('name' => $item->getSeller()));
         $product = $this->productRepository->findOneBy(array('name' => $item->getName()));
-       // if (!$registeredProduct) {
+        if (!$registeredProduct) {
             $product = new Product();
             $product->setName($item->getName())
             ->setIso($item->getSensibility())
@@ -50,9 +45,9 @@ class ProductService
                 $item->getIsAvailable(),
                 $item->getProductUrl(),
             );
-           // $this->entityManager->persist($item);
+            $this->entityManager->persist($item);
             $this->entityManager->persist($price);
-         /* }  else {
+          }  else {
             $registeredPrice = $this->priceRepository->findOneBy([
                 'seller' => $seller,
                 'product' => $registeredProduct
@@ -65,6 +60,6 @@ class ProductService
 
             $this->entityManager->persist($registeredProduct);
             $this->entityManager->persist($registeredPrice);
-        } */
-    }
+        }
+    }*/
 }

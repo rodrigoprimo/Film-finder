@@ -18,8 +18,8 @@ class DataExtractionService
         Brand::class,
         Format::class,
         Pose::class,
-        Sensibility::class]
-        ; // A garder pour la création de nouveaux produits en base.
+        Sensibility::class
+        ]; // A garder pour la création de nouveaux produits en base.
 
     /**
      * @param  EntityManagerInterface $em
@@ -44,7 +44,7 @@ class DataExtractionService
         $spoolLength = $this->extractSpoolProperties($sourceString);
         $quantity =  $this->extractProductQuantity($sourceString);
         $price->setSeller($this->sellerRepository->findOneBy(['name' => $item->getSeller()->getName()]))
-            ->setSpool($spoolLength ?? false)
+            ->setSpool($spoolLength ? true : false)
             ->setSpoolLength($spoolLength)
             ->setQuantity($spoolLength ? 1 : $quantity);
 
@@ -72,7 +72,7 @@ class DataExtractionService
         foreach ([$prefixMatches, $suffixMatches] as $matches) {
             if (!empty($matches)) {
                 $sourceString = str_replace($matches[0], '', $sourceString);
-                return trim($matches[1]);
+                return (int) trim($matches[1]);
             }
         }
         return 1;

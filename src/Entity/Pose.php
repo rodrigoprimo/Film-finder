@@ -35,6 +35,6 @@ class Pose
 
     public function __toString()
     {
-        return $this->getPose();
+        return (string) $this->getPose();
     }
 }
