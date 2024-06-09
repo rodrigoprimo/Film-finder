@@ -21,6 +21,9 @@ first-install:
 phpstan: ## Run phpstan
 	php vendor/bin/phpstan analyse ./src
 
+phpstan-baseline: ## Generates phpstan baseline file
+	php vendor/bin/phpstan analyse ./src --generate-baseline
+
 phpcs: ## Run PHP_CodeSniffer analysis
 	/home/hugo/.config/composer/vendor/bin/phpcs --standard=PSR12 --colors ./src 
 

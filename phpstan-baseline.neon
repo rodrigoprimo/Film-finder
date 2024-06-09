@@ -1,0 +1,46 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Method App\\\\Command\\\\FetchFilmDataCommand\\:\\:buildCrawler\\(\\) should return App\\\\Crawler\\\\AbstractCrawler\\|null but returns object\\|null\\.$#"
+			count: 1
+			path: src/Command/FetchFilmDataCommand.php
+
+		-
+			message: "#^Parameter \\#1 \\$callback of static method Closure\\:\\:fromCallable\\(\\) expects callable\\(\\)\\: mixed, 'static\\:\\:parseHtml' given\\.$#"
+			count: 1
+			path: src/Crawler/AbstractCrawler.php
+
+		-
+			message: "#^Call to an undefined method object\\:\\:__toString\\(\\)\\.$#"
+			count: 1
+			path: src/Service/DataExtractionService.php
+
+		-
+			message: "#^Parameter \\#1 \\$className of method Doctrine\\\\ORM\\\\EntityManagerInterface\\:\\:getRepository\\(\\) expects class\\-string\\<object\\>, string given\\.$#"
+			count: 1
+			path: src/Service/DataExtractionService.php
+
+		-
+			message: "#^Unable to resolve the template type T in call to method Doctrine\\\\ORM\\\\EntityManagerInterface\\:\\:getRepository\\(\\)$#"
+			count: 1
+			path: src/Service/DataExtractionService.php
+
+		-
+			message: "#^Method TeamTNT\\\\TNTSearch\\\\TNTSearch\\:\\:setStemmer\\(\\) invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/Service/PriceService.php
+
+		-
+			message: "#^Property App\\\\Service\\\\ProductService\\:\\:\\$entityManager is never read, only written\\.$#"
+			count: 1
+			path: src/Service/ProductService.php
+
+		-
+			message: "#^Property App\\\\Service\\\\ProductService\\:\\:\\$productRepository is never read, only written\\.$#"
+			count: 1
+			path: src/Service/ProductService.php
+
+		-
+			message: "#^Property App\\\\Service\\\\ProductService\\:\\:\\$sellerRepository is never read, only written\\.$#"
+			count: 1
+			path: src/Service/ProductService.php
