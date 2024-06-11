@@ -12,7 +12,10 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class PriceService
 {
-    public TNTSearch $tntSearch;
+    /**
+     * @var TNTSearch|null
+     */
+    public ?TNTSearch $tntSearch = null;
 
     /**
      * @param  ParameterBagInterface $parameters
@@ -26,7 +29,6 @@ class PriceService
         private ProductRepository $productRepository,
         private DataExtractionService $dataExtractionService
     ) {
-        $this->tntSearch = $this->initTNTSearch();
     }
 
     /**
@@ -39,6 +41,7 @@ class PriceService
         $this->createTNTSearchIndex($tntSearch);
         $tntSearch->selectIndex("analog_finder.index");
         echo 'TNT Search analog_finder index initialized.' . PHP_EOL;
+        $this->tntSearch = $tntSearch;
         return $tntSearch;
     }
 
@@ -50,6 +53,7 @@ class PriceService
     {
         $indexer = $tntSearch->createIndex('analog_finder.index');
         $tntSearch->setStemmer(new PorterStemmer());
+        $indexer->disableOutput(true);
         $indexer->query('SELECT id, name, format, brand FROM product;');
         $indexer->run();
     }
@@ -60,7 +64,8 @@ class PriceService
      */
     public function matchProduct(Price $price): ?array
     {
-        $match = $this->tntSearch->search(strtolower($price->getLabel()), 3);
+        $tntSearch = $this->tntSearch ?? $this->initTNTSearch();
+        $match = $tntSearch->search(strtolower($price->getLabel()), 3);
         return !empty($match) && !empty($match['ids']) ? $match['ids'] : null;
     }
 

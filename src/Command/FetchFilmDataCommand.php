@@ -76,6 +76,7 @@ class FetchFilmDataCommand extends Command
 
         $progressBar->setMaxSteps($progressBar->getMaxSteps() + count($data));
         $progressBar->start();
+        $progressBar->clear();
         foreach ($data as $item) {
             $this->rawProductRepository->save($item);
             $this->priceService->createAndSavePrice($item);
