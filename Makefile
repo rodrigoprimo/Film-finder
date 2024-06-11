@@ -1,21 +1,19 @@
 import-db: ## Create a fresh database
-	php bin/console d:d:c --if-not-exists 
-	php bin/console d:m:m -n
-	php bin/console d:f:l --group=seller -n
+	symfony console d:d:c --if-not-exists
+	symfony console d:m:m -n
+	docker exec -i film-finder-database-1 mariadb -uroot -ppassword analog_finder < ./dump/dump-analog_finder-202406092017.sql
 
-fetch-data:
-	php bin/console fetch:filmstock-ref
-	php bin/console app:create-index
-	php bin/console fetch:raw-products
-	php bin/console fetch:filmdata
+fetch-data: # Fetch data from target sources
+	symfony console fetch:filmstock-ref
+	symfony console fetch:filmdata
 
-start:
+start: ## Start projects Docker containers and launch Apache server
 	docker compose up -d --wait
 
 first-install:
 	$(MAKE) start
-	docker exec php $(MAKE) import-db
-	docker exec php $(MAKE) fetch-data
+	$(MAKE) import-db
+	$(MAKE) fetch-data
 	@echo -e '\033[42m***Access the app on http://localhost:80 !***\033[m'
 	
 phpstan: ## Run phpstan
