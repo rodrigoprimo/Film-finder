@@ -20,6 +20,7 @@ yarn-error.log
 ###> phpunit/phpunit ###
 /phpunit.xml
 .phpunit.result.cache
+phpunit.junit.log
 ###< phpunit/phpunit ###
 
 ###> symfony/phpunit-bridge ###
