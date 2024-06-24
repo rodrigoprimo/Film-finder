@@ -42,7 +42,8 @@ class ProductControllerTest extends WebTestCase
     {
         $priceId = $this->entityManager
             ->getRepository(Price::class)
-            ->findOneBy(['id' => 1])->getId();
+            ->findOneBy([])->getId();
+        
         $this->client->request('GET', '/item/' . $priceId);
 
         $this->assertResponseIsSuccessful();
