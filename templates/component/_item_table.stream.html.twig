@@ -10,6 +10,7 @@
 			<table class="table">
 				<thead>
 					<th>{{ knp_pagination_sortable(pagination, 'Item', 'name', {'direction': 'desc'}) }}</th>
+					<th class='text-center'></th>
 					<th class='text-center'>Seller</th>
 					<th class='text-center'>Evolution</th>
 					<th class='text-center'>Price</th>
@@ -23,6 +24,12 @@
 						<tr>
 							<th class='align-middle'>
 								<a href="{{path('app_item_details', {stock: item.id})}}" class='product-name'>{{item.brand ~ ' '~ item.name}}</a>
+							</th>
+							<th class='text-center align-middle'>
+							<a href="/product/{{ item.id }}/edit">Edit</a>
+							{% include 'product/_delete_form.html.twig' with {
+								'product': item
+							} %}
 							</th>
 							<th class='text-center align-middle'>	
 								{% set seller_label = item.prices|length > 1 ? 'sellers' : 'seller' %}

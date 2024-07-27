@@ -5,6 +5,7 @@
 			<thead>
 				<th class='text-center'>Format</th>
 				<th class='text-center'>Seller</th>
+				<th class='text-center'></th>
 				<th class='text-center'>Label</th>
 				<th class='text-center'>Evolution</th>
 				<th class='text-center'>Price</th>
@@ -30,6 +31,12 @@
 						</tr>
 						{% for item in seller %}
 							<tr class='text-center align-middle'>
+								<td>
+								<a href="/price/{{item.id}}/edit">Edit</a>
+								{% include 'price/_delete_form.html.twig' with {
+								'price': item
+								} %}
+								</td>
 								<td>
 									<a href="{{item.productUrl}}" target="_blank">{{item.label}}</a>
 								</td>
