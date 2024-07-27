@@ -47,7 +47,7 @@ class ProductRepository extends ServiceEntityRepository
      * @param  FilterModel $filter
      * @return Collection
      */
-    // TO DO : Replace with ElasticSearch Integration
+    // TODO : Replace with ElasticSearch Integration
     public function findWithFilters(FilterModel $filter): Collection
     {
         $query = $this->createQueryBuilder('p')
