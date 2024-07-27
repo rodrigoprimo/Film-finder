@@ -1,14 +1,12 @@
 create-db: ## Create a fresh database
 	symfony console d:d:c --if-not-exists
 	symfony console d:m:m -n
-	docker exec -i film-finder-database-1 mariadb -uroot -ppassword analog_finder < ./dump/dump-analog_finder-202406092017.sql
+	docker exec -i film-finder-database-1 mariadb -uroot -ppassword analog_finder < ./dump/dump-analog_finder-202406092017_base.sql
 
-create-test-db: ## Create a fresh test database
+create-local-test-db: ## Create a fresh test database
 	symfony console d:d:c --if-not-exists --env=test
 	symfony console d:m:m -n --env=test
-	docker exec -i film-finder-database-1 mariadb -uroot -ppassword analog_finder_test < ./dump/dump-analog_finder-202406092017.sql 
-	docker exec -i film-finder-database-1 mariadb -uroot -ppassword analog_finder_test < ./dump/dump-product_202406161436.sql
-	symfony console d:f:l -n --append --env=test
+	./script/import_local_test_db.sh
 
 fetch-data: ## Fetch data from target sources
 	symfony console fetch:filmstock-ref
@@ -16,10 +14,11 @@ fetch-data: ## Fetch data from target sources
 
 start: ## Start projects Docker containers and launch Apache server
 	docker compose up -d --wait
+	code .
 
 first-install: ## Run before lauching the project for the first time (full installation)
 	$(MAKE) start
-	$(MAKE) import-db
+	$(MAKE) create-db
 	$(MAKE) fetch-data
 	@echo -e '\033[42m***Access the app on http://localhost:80 !***\033[m'
 	

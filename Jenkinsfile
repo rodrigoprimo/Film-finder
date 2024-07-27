@@ -26,18 +26,20 @@ pipeline {
                 sh "echo 'Installing dependencies...'"
                 sh 'composer install'
                 //sh 'symfony console debug:dotenv'
+                sh 'symfony console d:m:m -n'
                 sh 'symfony console d:s:v' 
                 sh 'npm install && npm run build'
             }
         }
         
-        /*stage('Test') {
+        stage('Test') {
             steps{
-               
+                sh 'symfony console d:f:l -n --append --env=test'
+                sh 'make phpunit'
             }
-        }*/
+        }
         
-        stage('Building image') {
+       stage('Building image') {
             steps{
                 script {
                     docker.withRegistry('http://192.168.1.53:5000') {
@@ -45,7 +47,7 @@ pipeline {
                             "film-finder-app",
                             " --file ./docker/Dockerfile --platform linux/arm64 ."
                             )
-                        /* Push the container to the custom Registry */
+                        // Push the container to the custom Registry 
                         customImage.push('arm64')
                     }
                 }
