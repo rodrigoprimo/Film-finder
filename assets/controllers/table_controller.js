@@ -12,21 +12,5 @@ import { Controller } from '@hotwired/stimulus';
 export default class extends Controller {
 	
 	connect() {
-		this.display()
-	}
-
-	display(){
-		let button = document.querySelector('#full_table');
-		let sellerDetails = document.querySelectorAll(
-			'.seller-full, .seller-count'
-		);
-
-		button.addEventListener('click', function () {
-			sellerDetails.forEach(function (element) {
-				element.classList.toggle('d-none');
-			});
-			this.classList.toggle('active-details')
-			this.innerHTML = this.classList.contains('active-details') ? 'Show less' : 'Show more';
-		});
 	}
 }

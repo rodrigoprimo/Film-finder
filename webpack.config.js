@@ -59,6 +59,11 @@ Encore
     // enables Sass/SCSS support
     .enableSassLoader()
 
+    .copyFiles({
+                 from: './assets/icons',
+                 to: 'images/[name].[ext]',
+             })
+
     // uncomment if you use TypeScript
     //.enableTypeScriptLoader()
 

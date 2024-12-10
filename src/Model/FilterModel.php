@@ -53,4 +53,9 @@ class FilterModel
      * @var string|null
      */
     public ?string $reference;
+
+    /**
+     * @var boolean
+     */
+    public bool $hasSeller = false;
 }
