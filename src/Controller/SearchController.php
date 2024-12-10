@@ -29,7 +29,9 @@ class SearchController extends AbstractController
         $filter->sort = $request->query->get('sort') ?? 'name';
         $filter->direction = $request->query->get('direction') ?? 'ASC';
 
-        $products = $productRepository->findWithFilters($filter);
+        $products = array_filter($productRepository->findWithFilters($filter)->toArray(), function($n){
+            return $n->getPrices()->count();
+        });
         $limit = 25;
 
         $pagination = $paginator->paginate(
