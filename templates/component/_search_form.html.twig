@@ -1,20 +1,33 @@
 <div class="d-flex align-items-start" data-controller='search-form'>
 	{{form_start(form)}}
-	<div class="d-flex flex-column">
-		{{form_row(form.q)}}
-		{{form_row(form.isAvailable)}}
-		{{form_row(form.sensibility)}}
-		{{form_row(form.format)}}
-		<div class="d-flex align-items-end">
-
-			<div class="col-9">{{form_row(form.brand)}}</div>
-			<div class="col-5">
-				<a href="{{path('app_index')}}">
-					<button class='mb-1 ms-2'>All</button>
-				</a>
-			</div>
-		</div>
+	<div>
+		{{form_label(form.q)}}
+		{{form_widget(form.q)}}
 	</div>
-</div>
-{{form_end(form)}}
+	<div>
+		{{form_label(form.isAvailable)}}
+		{{form_widget(form.isAvailable)}}
+	</div>
+	<div>
+		{{form_label(form.sensibility)}}
+		{{form_widget(form.sensibility)}}
+	</div>
+	<div>
+		{{form_label(form.format)}}
+		{{form_widget(form.format)}}
+	</div>
 
+	<div>
+		{{form_label(form.brand)}}
+		{{form_widget(form.brand)}}
+	</div>
+	<div class='my-3'>
+		{{form_label(form.hasSeller)}}
+		{{form_widget(form.hasSeller)}}
+	</div>
+	<a href="{{path('app_index')}}">
+		<button>Reset Filters</button>
+	</a>
+	{{ form_errors(form) }}
+	{{form_end(form)}}
+</div>

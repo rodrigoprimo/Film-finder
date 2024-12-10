@@ -12,6 +12,7 @@ use Symfony\Component\Form\AbstractType;
 use App\Repository\SensibilityRepository;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -78,6 +79,12 @@ class SearchType extends AbstractType
                 'class' => Brand::class,
                 'choice_label' => 'name',
                 'placeholder' => 'All',
+                'required' => false,
+                'row_attr' => [
+                    'class' => 'mb-1'
+                ]
+            ])
+            ->add('hasSeller', CheckboxType::class, [
                 'required' => false,
                 'row_attr' => [
                     'class' => 'mb-1'

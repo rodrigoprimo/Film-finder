@@ -78,9 +78,15 @@ class ProductRepository extends ServiceEntityRepository
             $query->andwhere("p.poses = '$filter->poses'");
         }
 
+       // if ($filter->hasSeller) {
+         //   $query->expr('pr.seller LIKE "[0-9]*"');
+       // }
+
         if (!empty($filter->sort)) {
             $query->orderBy("p.$filter->sort", $filter->direction);
         }
+
+      // dd($query->getQuery()->getSql());
 
         return new ArrayCollection($query->getQuery()->getResult());
     }
