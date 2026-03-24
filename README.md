@@ -40,5 +40,5 @@ and access the results on http://localhost/metrics/index.html
 - [KnpLabs/KnpPaginatorBundle](https://github.com/KnpLabs/KnpPaginatorBundle)
 - [phpmetrics/PhpMetrics](https://github.com/phpmetrics/PhpMetrics)
 - [phpstan/phpstan](https://github.com/phpstan/phpstan)
-- [squizlabs/PHP_CodeSniffer](https://github.com/squizlabs/PHP_CodeSniffer)
+- [squizlabs/PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer)
 - [teamtnt/tntsearch](https://github.com/teamtnt/tntsearch)
